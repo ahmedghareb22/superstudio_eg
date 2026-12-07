@@ -1,0 +1,3 @@
+-- TODO: Add initial seed records for packages and sample published projects.
+-- Note: Admin users must be created manually via Supabase Auth (sign-ups disabled),
+-- then inserted into public.admin_profiles with their auth.users UUID.

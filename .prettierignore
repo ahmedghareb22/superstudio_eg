@@ -1,0 +1,9 @@
+node_modules/
+.next/
+dist/
+out/
+build/
+coverage/
+package-lock.json
+public/assets/
+SECURITY.md
