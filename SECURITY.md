@@ -1,4 +1,4 @@
-# Super Studio EG: Security Spec
+# Super Studio EG: Security Spec (with Free-Tier Amendment)
 
 Apply these rules from the first commit. Treat them as requirements, not suggestions.
 
@@ -8,12 +8,13 @@ Apply these rules from the first commit. Treat them as requirements, not suggest
 - Next.js has a scheduled security release on **Dec 15, 2026** (patches on the 16.5.x line). Upgrade to the patched 16.5.x as soon as it is out, and follow the Next.js security advisories after that.
 - Commit the lockfile. Run `npm audit` in CI. Enable Dependabot or Renovate.
 - Do not install packages that are unmaintained or have a tiny user base. Prefer fewer dependencies.
+- Free-tier stack: Vercel Hobby (`*.vercel.app` default URL, no custom domain required), Supabase free tier, Upstash Redis free tier, GitHub free tier, Telegram Bot API (default) or optional Gmail SMTP via `nodemailer`.
 
 ## 2. Secrets and environment
 
-- No secrets in code, in git history, or in any `NEXT_PUBLIC_*` variable. Only the Supabase URL and anon key may be public.
-- `SUPABASE_SERVICE_ROLE_KEY` and `GITHUB_TOKEN` are used only in files that start with `import "server-only"`.
-- All env vars validated with Zod in `src/lib/env.ts`. The build fails if one is missing.
+- No secrets in code, in git history, or in any `NEXT_PUBLIC_*` variable. Only the site URL, Supabase URL, and anon key may be public.
+- `SUPABASE_SERVICE_ROLE_KEY`, `GITHUB_TOKEN`, `TELEGRAM_BOT_TOKEN`, `GMAIL_APP_PASSWORD`, and `CRON_SECRET` are used only in files that start with `import "server-only"`.
+- All env vars validated with Zod in `src/lib/env.ts`. The build fails if a required variable for the configured provider is missing.
 - `.env*` files in `.gitignore`. Only `.env.example` is committed.
 - GitHub token: **fine-grained, read-only, public repos or specific repos only**, with an expiry date.
 
@@ -34,6 +35,7 @@ Apply these rules from the first commit. Treat them as requirements, not suggest
 - The service-role key bypasses RLS, so use it only in narrow, server-only functions, never to serve public reads.
 - Parameterized queries only through the Supabase client. No string-concatenated SQL.
 - Storage buckets: public bucket for portfolio images only, with file type and size limits. Admin-only write access.
+- **Leads persistence:** The Supabase `leads` table is the source of truth for all leads; notification dispatch failures must never cause a valid lead submission to be lost.
 
 ## 5. Input validation and abuse protection
 
@@ -41,8 +43,8 @@ Apply these rules from the first commit. Treat them as requirements, not suggest
 - Contact form: honeypot field, Zod limits (name <= 100, message <= 2000, phone regex), and rate limiting per IP (e.g., 5 requests / 10 minutes) via Upstash.
 - Optional: Cloudflare Turnstile on the contact and login forms.
 - Server actions and route handlers: check `Origin` against the site URL, reject unexpected methods, return generic errors.
-- Sanitize any user-provided text before showing it in the admin dashboard or in emails (escape HTML). Never use `dangerouslySetInnerHTML` with user data.
-- Block header injection in emails: strip newlines from name, subject and email fields.
+- Sanitize any user-provided text before showing it in the admin dashboard or in notification messages (escape HTML). Never use `dangerouslySetInnerHTML` with user data.
+- Block header injection in notifications/emails: strip newlines from name, subject and email fields.
 
 ## 6. HTTP security headers (set in `next.config.ts` / `proxy.ts`)
 
@@ -76,18 +78,17 @@ Also: `poweredByHeader: false` in Next config, and `images.remotePatterns` limit
 
 - Leads contain personal data (names, phones). Collect only what is needed, and add a short privacy notice on the contact form.
 - Provide a way to delete a lead (admin action).
-- Backups: enable Supabase automated backups.
+- Backups: enable Supabase automated backups (or scheduled export on free tier).
 
 ## 10. Deployment checklist
 
-- [ ] HTTPS only, HSTS on
-- [ ] Production env vars set in the host (Vercel or similar), not in files
+- [ ] HTTPS only (`*.vercel.app` provides HTTPS), HSTS on
+- [ ] Production env vars set in the host (Vercel), not in files
 - [ ] Preview deployments do not use production keys or the production database
-- [ ] Domain DNS secured with 2FA on the registrar and host accounts
-- [ ] 2FA enabled on GitHub, Supabase, Vercel, Resend and Upstash accounts
+- [ ] 2FA enabled on GitHub, Supabase, Vercel, and Upstash accounts
 - [ ] Security headers verified with securityheaders.com
 - [ ] Lighthouse and `npm audit` clean before launch
 
 ## 11. What to deliver in this phase
 
-Implement now: `env.ts`, the headers builder in `lib/security/headers.ts`, `rate-limit.ts`, `sanitize.ts`, `requireAdmin()` stub with clear TODOs, and the Supabase migration files with RLS policies. Everything else in this document is a rule to follow as features get built.
+Implement now: `env.ts`, the headers builder in `lib/security/headers.ts`, `rate-limit.ts`, `sanitize.ts`, `requireAdmin()` stub with clear TODOs, pluggable notification stubs in `lib/notifications/`, and the Supabase migration files with RLS policies. Everything else in this document is a rule to follow as features get built.

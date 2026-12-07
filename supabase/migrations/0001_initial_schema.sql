@@ -3,6 +3,17 @@
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+-- Shared updated_at trigger helper
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
 -- 1. Admin profiles (links Supabase auth.users to admin roles)
 CREATE TABLE IF NOT EXISTS public.admin_profiles (
   user_id UUID PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -132,22 +143,37 @@ CREATE POLICY "packages_admin_delete"
   TO authenticated
   USING (public.is_admin());
 
--- 4. Contact leads
+-- 4. Contact leads (source of truth)
 CREATE TABLE IF NOT EXISTS public.leads (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 100),
-  phone TEXT NOT NULL CHECK (char_length(phone) BETWEEN 1 AND 30),
+  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 2 AND 100),
+  phone TEXT NOT NULL CHECK (phone ~ '^\+201[0125][0-9]{8}$'),
+  contact_method TEXT NOT NULL DEFAULT 'whatsapp'
+    CHECK (contact_method IN ('whatsapp', 'call', 'email')),
   email TEXT CHECK (email IS NULL OR char_length(email) <= 254),
   business_name TEXT CHECK (business_name IS NULL OR char_length(business_name) <= 150),
-  package_slug TEXT,
-  message TEXT NOT NULL CHECK (char_length(message) BETWEEN 1 AND 2000),
-  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'won', 'lost')),
+  package_slug TEXT NOT NULL DEFAULT 'custom'
+    CHECK (char_length(package_slug) BETWEEN 1 AND 100),
+  message TEXT CHECK (message IS NULL OR char_length(message) <= 1000),
+  status TEXT NOT NULL DEFAULT 'new'
+    CHECK (status IN ('new', 'contacted', 'won', 'lost')),
+  admin_notes TEXT CHECK (admin_notes IS NULL OR char_length(admin_notes) <= 2000),
   source TEXT NOT NULL DEFAULT 'website',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS leads_status_created_idx
   ON public.leads (status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS leads_dedup_phone_package_idx
+  ON public.leads (phone, package_slug, created_at DESC);
+
+DROP TRIGGER IF EXISTS leads_set_updated_at ON public.leads;
+CREATE TRIGGER leads_set_updated_at
+  BEFORE UPDATE ON public.leads
+  FOR EACH ROW
+  EXECUTE FUNCTION public.set_updated_at();
 
 ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 

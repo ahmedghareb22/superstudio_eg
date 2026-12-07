@@ -1,5 +1,6 @@
-// Type definitions for the contact feature.
-export type { ContactFormInput } from "@/features/contact/schema";
+// Type definitions for the contact / order-lead flow.
+export type { ContactFormInput, ContactFormValues } from "@/features/contact/schema";
+export type { ContactMethod } from "@/types/database";
 
 export interface ContactSubmissionResult {
   ok: boolean;

@@ -20,11 +20,22 @@ export interface SiteConfig {
 }
 
 function resolveSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!raw) {
-    return "http://localhost:3000";
+  const explicitUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicitUrl) {
+    return explicitUrl.replace(/\/+$/, "");
   }
-  return raw.replace(/\/+$/, "");
+
+  const vercelHost =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || process.env.VERCEL_URL?.trim();
+
+  if (vercelHost) {
+    const withProtocol = vercelHost.startsWith("http")
+      ? vercelHost
+      : `https://${vercelHost}`;
+    return withProtocol.replace(/\/+$/, "");
+  }
+
+  return "http://localhost:3000";
 }
 
 export const siteConfig: SiteConfig = {
@@ -35,7 +46,7 @@ export const siteConfig: SiteConfig = {
   locales: ["ar", "en"],
   ogImage: "/og/default.png",
   contact: {
-    email: "hello@superstudio.eg",
+    email: "",
     phone: "",
     whatsapp: "",
   },

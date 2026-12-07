@@ -1,6 +1,7 @@
 // TODO: Replace with generated types via `supabase gen types typescript` once connected.
 
 export type PackageType = "one_time" | "monthly";
+export type ContactMethod = "whatsapp" | "call" | "email";
 export type LeadStatus = "new" | "contacted" | "won" | "lost";
 export type AdminRole = "admin" | "super_admin";
 
@@ -80,25 +81,31 @@ export interface Database {
           id: string;
           name: string;
           phone: string;
+          contact_method: ContactMethod;
           email: string | null;
           business_name: string | null;
-          package_slug: string | null;
-          message: string;
+          package_slug: string;
+          message: string | null;
           status: LeadStatus;
+          admin_notes: string | null;
           source: string;
           created_at: string;
+          updated_at: string;
         };
         Insert: {
           id?: string;
           name: string;
           phone: string;
+          contact_method: ContactMethod;
           email?: string | null;
           business_name?: string | null;
-          package_slug?: string | null;
-          message: string;
+          package_slug: string;
+          message?: string | null;
           status?: LeadStatus;
+          admin_notes?: string | null;
           source?: string;
           created_at?: string;
+          updated_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["leads"]["Insert"]>;
         Relationships: [];
