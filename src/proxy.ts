@@ -5,14 +5,6 @@ import { getSecurityHeaders } from "@/lib/security/headers";
 
 const handleI18nRouting = createIntlMiddleware(routing);
 
-function hasSupabaseSessionCookie(request: NextRequest): boolean {
-  return request.cookies
-    .getAll()
-    .some(
-      (cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token")
-    );
-}
-
 function applySecurityHeaders(response: NextResponse, nonce: string): NextResponse {
   const headers = getSecurityHeaders({
     nonce,
@@ -24,6 +16,7 @@ function applySecurityHeaders(response: NextResponse, nonce: string): NextRespon
     response.headers.set(header.key, header.value);
   }
   response.headers.set("x-nonce", nonce);
+  response.headers.set("x-middleware-request-x-nonce", nonce);
 
   return response;
 }
@@ -32,17 +25,13 @@ export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
 
-  if (pathname.startsWith("/api")) {
-    return applySecurityHeaders(NextResponse.next(), nonce);
-  }
-
-  if (pathname.startsWith("/admin")) {
-    const isLoginRoute = pathname === "/admin/login";
-    if (!isLoginRoute && !hasSupabaseSessionCookie(request)) {
-      const loginUrl = new URL("/admin/login", request.url);
-      return applySecurityHeaders(NextResponse.redirect(loginUrl), nonce);
-    }
-    return applySecurityHeaders(NextResponse.next(), nonce);
+  if (pathname.startsWith("/api") || pathname.startsWith("/admin")) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-nonce", nonce);
+    return applySecurityHeaders(
+      NextResponse.next({ request: { headers: requestHeaders } }),
+      nonce
+    );
   }
 
   const response = handleI18nRouting(request);

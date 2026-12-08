@@ -1,7 +1,7 @@
 import "server-only";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { getServerEnv } from "@/lib/env";
+import { getUpstashEnv, hasUpstashEnv } from "@/lib/env";
 
 export type RateLimitScope = "contact" | "login";
 
@@ -13,13 +13,42 @@ export interface RateLimitResult {
 }
 
 let cachedLimiters: Record<RateLimitScope, Ratelimit> | null = null;
+const memoryBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkMemoryRateLimit(
+  scope: RateLimitScope,
+  identifier: string
+): RateLimitResult {
+  const limit = 5;
+  const windowMs = scope === "contact" ? 10 * 60 * 1000 : 15 * 60 * 1000;
+  const key = `${scope}:${identifier}`;
+  const now = Date.now();
+  const existing = memoryBuckets.get(key);
+
+  if (!existing || existing.resetAt <= now) {
+    memoryBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return { success: true, limit, remaining: limit - 1, reset: now + windowMs };
+  }
+
+  if (existing.count >= limit) {
+    return { success: false, limit, remaining: 0, reset: existing.resetAt };
+  }
+
+  existing.count += 1;
+  return {
+    success: true,
+    limit,
+    remaining: Math.max(0, limit - existing.count),
+    reset: existing.resetAt,
+  };
+}
 
 function getLimiters(): Record<RateLimitScope, Ratelimit> {
   if (cachedLimiters) {
     return cachedLimiters;
   }
 
-  const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = getServerEnv();
+  const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = getUpstashEnv();
   const redis = new Redis({
     url: UPSTASH_REDIS_REST_URL,
     token: UPSTASH_REDIS_REST_TOKEN,
@@ -47,13 +76,22 @@ export async function checkRateLimit(
   scope: RateLimitScope,
   identifier: string
 ): Promise<RateLimitResult> {
-  const limiter = getLimiters()[scope];
-  const result = await limiter.limit(identifier);
+  if (!hasUpstashEnv()) {
+    return checkMemoryRateLimit(scope, identifier);
+  }
 
-  return {
-    success: result.success,
-    limit: result.limit,
-    remaining: result.remaining,
-    reset: result.reset,
-  };
+  try {
+    const limiter = getLimiters()[scope];
+    const result = await limiter.limit(identifier);
+
+    return {
+      success: result.success,
+      limit: result.limit,
+      remaining: result.remaining,
+      reset: result.reset,
+    };
+  } catch {
+    // Fall back to bounded in-memory throttling if Redis is temporarily unreachable
+    return checkMemoryRateLimit(scope, identifier);
+  }
 }

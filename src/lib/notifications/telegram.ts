@@ -1,6 +1,6 @@
 import "server-only";
 import { siteConfig } from "@/config/site";
-import { getServerEnv } from "@/lib/env";
+import { getNotificationEnv } from "@/lib/env";
 import type {
   LeadNotificationPayload,
   NotificationProvider,
@@ -52,7 +52,7 @@ function formatTelegramMessage(payload: LeadNotificationPayload): string {
 export const telegramNotificationProvider: NotificationProvider = {
   name: "telegram",
   async send(payload: LeadNotificationPayload): Promise<NotificationResult> {
-    const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = getServerEnv();
+    const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = getNotificationEnv();
     if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
       return {
         ok: false,

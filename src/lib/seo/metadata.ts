@@ -35,7 +35,9 @@ export function buildMetadata({
   noIndex = false,
 }: BuildMetadataOptions): Metadata {
   const canonical = buildLocalizedUrl(locale, pathname);
-  const fullTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
+  const fullTitle = title.includes(siteConfig.name)
+    ? title
+    : `${title} | ${siteConfig.name}`;
   const ogImageUrl = image.startsWith("http") ? image : `${siteConfig.url}${image}`;
 
   return {

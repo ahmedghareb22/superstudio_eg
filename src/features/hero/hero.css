@@ -1,0 +1,125 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: calc(100svh - var(--header-height));
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  touch-action: pan-y; /* vertical page scroll still works on touch */
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.hero[data-state="ready"] .hero-canvas {
+  opacity: 1;
+}
+
+.hero-wordmark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding-inline: 4vw;
+  text-align: center;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.85;
+  font-size: clamp(3.5rem, 13.5vw, 15rem);
+  direction: ltr;
+  transition: opacity 400ms ease;
+}
+
+.hero[data-state="ready"] .hero-wordmark {
+  opacity: 0;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+}
+
+.hero-top-start {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.hero-bottom-start {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
+  align-self: end;
+}
+
+.hero-bottom-end {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+  align-self: end;
+}
+
+.hero-hint-coarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hero-hint-fine {
+    display: none;
+  }
+
+  .hero-hint-coarse {
+    display: inline;
+  }
+}
+
+.hero-overlay a,
+.hero-overlay button {
+  pointer-events: auto;
+}
+
+.hero-overlay > * {
+  animation: hero-fade 800ms 300ms both ease-out;
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-overlay > * {
+    animation: none;
+  }
+
+  .hero-canvas,
+  .hero-wordmark {
+    transition: none;
+  }
+}

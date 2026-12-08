@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/features/auth/session";
 import { LEAD_STATUSES } from "@/features/leads/queries";
+import { verifySameOrigin } from "@/lib/security/request";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { LeadStatus } from "@/types/database";
 
@@ -24,17 +25,18 @@ export interface LeadActionResult {
   message: string;
 }
 
-// Admin-only action: update lead status (new | contacted | won | lost).
-// TODO: Add server-side audit logging for admin lead mutations.
 export async function updateLeadStatusAction(
   leadId: string,
   status: LeadStatus
 ): Promise<LeadActionResult> {
   await requireAdmin();
+  if (!(await verifySameOrigin())) {
+    return { ok: false, message: "طلب غير مصرح به." };
+  }
 
   const parsed = updateLeadStatusSchema.safeParse({ leadId, status });
   if (!parsed.success) {
-    return { ok: false, message: "Invalid lead status update request." };
+    return { ok: false, message: "بيانات تحديث الحالة غير صالحة." };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -44,23 +46,26 @@ export async function updateLeadStatusAction(
     .eq("id", parsed.data.leadId);
 
   if (error) {
-    return { ok: false, message: "Failed to update lead status." };
+    return { ok: false, message: "تعذر تحديث حالة الطلب." };
   }
 
   revalidatePath("/admin/leads");
-  return { ok: true, message: "Lead status updated." };
+  revalidatePath("/admin");
+  return { ok: true, message: "تم الحفظ" };
 }
 
-// Admin-only action: update internal admin_notes for a lead.
 export async function updateLeadNotesAction(
   leadId: string,
   adminNotes: string
 ): Promise<LeadActionResult> {
   await requireAdmin();
+  if (!(await verifySameOrigin())) {
+    return { ok: false, message: "طلب غير مصرح به." };
+  }
 
   const parsed = updateLeadNotesSchema.safeParse({ leadId, adminNotes });
   if (!parsed.success) {
-    return { ok: false, message: "Invalid admin notes input." };
+    return { ok: false, message: "محتوى الملاحظات غير صالح." };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -72,29 +77,32 @@ export async function updateLeadNotesAction(
     .eq("id", parsed.data.leadId);
 
   if (error) {
-    return { ok: false, message: "Failed to update admin notes." };
+    return { ok: false, message: "تعذر حفظ الملاحظات." };
   }
 
   revalidatePath("/admin/leads");
-  return { ok: true, message: "Admin notes saved." };
+  return { ok: true, message: "تم الحفظ" };
 }
 
-// Admin-only action: permanently delete a lead for privacy compliance.
 export async function deleteLeadAction(leadId: string): Promise<LeadActionResult> {
   await requireAdmin();
+  if (!(await verifySameOrigin())) {
+    return { ok: false, message: "طلب غير مصرح به." };
+  }
 
   const parsed = deleteLeadSchema.safeParse(leadId);
   if (!parsed.success) {
-    return { ok: false, message: "Invalid lead identifier." };
+    return { ok: false, message: "معرف الطلب غير صالح." };
   }
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("leads").delete().eq("id", parsed.data);
 
   if (error) {
-    return { ok: false, message: "Failed to delete lead." };
+    return { ok: false, message: "تعذر حذف الطلب." };
   }
 
   revalidatePath("/admin/leads");
-  return { ok: true, message: "Lead deleted." };
+  revalidatePath("/admin");
+  return { ok: true, message: "تم حذف الطلب" };
 }

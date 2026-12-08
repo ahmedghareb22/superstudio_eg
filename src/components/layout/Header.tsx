@@ -1,0 +1,84 @@
+import { ArrowRight } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Container } from "@/components/layout/Container";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { MobileMenu, type MobileNavLink } from "@/components/layout/MobileMenu";
+import { buttonVariants } from "@/components/ui/button";
+import { homeAnchorNavItems } from "@/config/navigation";
+import { getSiteSettings } from "@/features/content/queries";
+import { Link } from "@/lib/i18n/navigation";
+
+export async function Header() {
+  const [locale, tCommon, tNav, settings] = await Promise.all([
+    getLocale(),
+    getTranslations("common"),
+    getTranslations("nav"),
+    getSiteSettings(),
+  ]);
+
+  const brandName = settings.brand_name.trim() || tCommon("brandName");
+  const navLinks: MobileNavLink[] = homeAnchorNavItems.map((item) => ({
+    label: tNav(item.key),
+    href: item.href,
+  }));
+
+  return (
+    <header className="border-border bg-bg/85 sticky top-0 z-(--z-sticky) h-(--header-height) w-full border-b backdrop-blur-md">
+      <Container className="flex h-full items-center justify-between gap-4 lg:gap-8">
+        <Link
+          href="/"
+          className="text-h4 text-text shrink-0 font-bold tracking-tight whitespace-nowrap"
+        >
+          {brandName}
+        </Link>
+
+        <nav
+          aria-label={brandName}
+          className="hidden items-center gap-6 md:flex lg:gap-8"
+        >
+          {navLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="text-small text-text-muted hover:text-text shrink-0 font-medium whitespace-nowrap underline-offset-4 transition-colors hover:underline"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="hidden md:block">
+            <LanguageSwitcher
+              label={tCommon("switchLanguage")}
+              ariaLabel={tCommon("switchLanguageAria")}
+            />
+          </div>
+
+          <Link
+            href="/#contact"
+            className={buttonVariants({
+              variant: "primary",
+              size: "sm",
+              className: "hidden whitespace-nowrap sm:inline-flex",
+            })}
+          >
+            <span>{tCommon("startProject")}</span>
+            <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+
+          <MobileMenu
+            brandName={brandName}
+            links={navLinks}
+            ctaLabel={tCommon("startProject")}
+            openMenuLabel={tCommon("openMenu")}
+            closeMenuLabel={tCommon("closeMenu")}
+            switchLanguageLabel={tCommon("switchLanguage")}
+            switchLanguageAriaLabel={tCommon("switchLanguageAria")}
+            isRtl={locale === "ar"}
+          />
+        </div>
+      </Container>
+    </header>
+  );
+}

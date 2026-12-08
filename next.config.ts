@@ -24,8 +24,24 @@ function getAllowedImagePatterns(): NonNullable<NextConfig["images"]>["remotePat
   return patterns;
 }
 
+function getAllowedDevOrigins(): string[] {
+  const origins = ["*.run.app", "localhost", "127.0.0.1"];
+  const appUrl = process.env.APP_URL;
+
+  if (appUrl) {
+    try {
+      origins.push(new URL(appUrl).hostname);
+    } catch {
+      // Ignore malformed APP_URL
+    }
+  }
+
+  return origins;
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: getAllowedDevOrigins(),
   images: {
     remotePatterns: getAllowedImagePatterns(),
   },

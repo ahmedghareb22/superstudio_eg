@@ -1,6 +1,6 @@
 import "server-only";
 import nodemailer from "nodemailer";
-import { getServerEnv } from "@/lib/env";
+import { getNotificationEnv } from "@/lib/env";
 import type {
   LeadNotificationPayload,
   NotificationProvider,
@@ -32,7 +32,8 @@ function buildEmailHtml(payload: LeadNotificationPayload): string {
 export const gmailNotificationProvider: NotificationProvider = {
   name: "gmail",
   async send(payload: LeadNotificationPayload): Promise<NotificationResult> {
-    const { GMAIL_USER, GMAIL_APP_PASSWORD, NOTIFICATION_TO_EMAIL } = getServerEnv();
+    const { GMAIL_USER, GMAIL_APP_PASSWORD, NOTIFICATION_TO_EMAIL } =
+      getNotificationEnv();
     if (!GMAIL_USER || !GMAIL_APP_PASSWORD || !NOTIFICATION_TO_EMAIL) {
       return {
         ok: false,

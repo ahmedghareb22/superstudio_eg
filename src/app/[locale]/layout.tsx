@@ -1,12 +1,43 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { IBM_Plex_Sans_Arabic, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { SkipToContent } from "@/components/layout/SkipToContent";
+import { FloatingWhatsApp } from "@/components/shared/FloatingWhatsApp";
 import { siteConfig } from "@/config/site";
+import "@/features/hero/hero.css";
 import { routing, type AppLocale } from "@/lib/i18n/routing";
 import { buildMetadata } from "@/lib/seo/metadata";
 import "../globals.css";
+
+const display = Inter({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const arabicFont = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
+  display: "swap",
+});
+
+const latinFont = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-latin",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  themeColor: "#0b0b0c",
+  colorScheme: "dark",
+};
 
 interface LocaleLayoutProps {
   children: ReactNode;
@@ -26,16 +57,19 @@ export async function generateMetadata({
   const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
     ? locale
     : routing.defaultLocale;
+  const t = await getTranslations({
+    locale: resolvedLocale,
+    namespace: "metadata",
+  });
 
   return buildMetadata({
-    title: siteConfig.name,
-    description: "TODO: Localized site description",
+    title: t("title") || siteConfig.name,
+    description: t("description"),
     locale: resolvedLocale,
     pathname: "/",
   });
 }
 
-// TODO: Add next/font setup (display: swap) and global Header/Footer layout shell.
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params;
 
@@ -48,9 +82,22 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={locale} dir={dir}>
-      <body>
-        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+    <html
+      lang={locale}
+      dir={dir}
+      className={`dark ${display.variable} ${arabicFont.variable} ${latinFont.variable}`}
+    >
+      <body className="bg-bg text-text flex min-h-dvh flex-col">
+        <div aria-hidden="true" className="ink-grain" />
+        <NextIntlClientProvider messages={messages}>
+          <SkipToContent />
+          <Header />
+          <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </div>
+          <Footer />
+          <FloatingWhatsApp />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,15 +1,19 @@
-// TODO: Populate navigation items and footer links once UI layout is implemented.
+export type NavKey = "services" | "packages" | "work" | "process" | "faq" | "contact";
 
 export interface NavItem {
-  key: string;
+  key: NavKey;
   href: string;
 }
 
-export const mainNavItems: readonly NavItem[] = [
-  { key: "home", href: "/" },
-  { key: "services", href: "/services" },
-  { key: "packages", href: "/packages" },
-  { key: "portfolio", href: "/portfolio" },
-  { key: "about", href: "/about" },
-  { key: "contact", href: "/contact" },
+export const homeAnchorNavItems: readonly NavItem[] = [
+  { key: "services", href: "/#services" },
+  { key: "packages", href: "/#packages" },
+  { key: "work", href: "/#work" },
+  { key: "process", href: "/#process" },
+  { key: "faq", href: "/#faq" },
+];
+
+export const footerNavItems: readonly NavItem[] = [
+  ...homeAnchorNavItems,
+  { key: "contact", href: "/#contact" },
 ];

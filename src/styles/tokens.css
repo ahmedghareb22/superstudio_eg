@@ -1,4 +1,96 @@
-/* TODO: Define design system tokens (colors, spacing, radius, typography). */
+/*
+ * Super Studio EG — Futuristic Ink Design Tokens (Dark Only)
+ */
+
 :root {
-  --radius: 0.5rem;
+  color-scheme: dark;
+
+  /* Hero Liquid Ink Palette (hex only; parsed by WebGL renderer) */
+  --hero-bg: #0b0b0c;
+  --hero-ink: #f4f4f1;
+  --hero-liquid-1: #ff1f8e;
+  --hero-liquid-2: #ff6a00;
+  --hero-liquid-3: #1b2bff;
+  --hero-liquid-4: #3a1f8f;
+  --header-height: 72px;
+
+  /* Surfaces */
+  --bg: #0b0b0c;
+  --surface-1: #111113;
+  --surface-2: #17171a;
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.18);
+
+  /* Text */
+  --text: #f4f4f1;
+  --text-muted: #9a9a95;
+  --text-faint: #5d5d59;
+
+  /* Accents (same four colors as the liquid) */
+  --accent-magenta: #ff1f8e;
+  --accent-orange: #ff6a00;
+  --accent-blue: #1b2bff;
+  --accent-violet: #3a1f8f;
+  --gradient-liquid: linear-gradient(
+    120deg,
+    #ff1f8e 0%,
+    #ff6a00 35%,
+    #1b2bff 70%,
+    #3a1f8f 100%
+  );
+
+  /* Shape */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container: 1280px;
+  --section-y: clamp(5rem, 12vw, 10rem);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-slow: 800ms;
+
+  /* Semantic Aliases */
+  --color-background: var(--bg);
+  --color-surface: var(--surface-1);
+  --color-surface-subtle: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+
+  --color-primary: var(--text);
+  --color-primary-hover: #dcdcd6;
+  --color-primary-foreground: var(--bg);
+
+  --color-accent: var(--accent-blue);
+  --color-accent-hover: #3342ff;
+  --color-accent-foreground: #f4f4f1;
+
+  --color-success: #4ade80;
+  --color-success-foreground: #0b0b0c;
+
+  --color-error: #f87171;
+  --color-error-foreground: #0b0b0c;
+
+  /* Fluid Type Scale */
+  --text-hero: clamp(3.5rem, 14vw, 15rem);
+  --text-display: clamp(2.5rem, 8vw, 7rem);
+  --text-h1: clamp(2.5rem, 8vw, 7rem);
+  --text-h2: clamp(2rem, 5vw, 4.5rem);
+  --text-h3: clamp(1.375rem, 2vw, 2rem);
+  --text-h4: clamp(1.125rem, 1.2vw, 1.375rem);
+  --text-body: clamp(1rem, 0.25vw + 0.95rem, 1.125rem);
+  --text-small: 0.875rem;
+
+  /* Z-Index Scale */
+  --z-base: 0;
+  --z-sticky: 30;
+  --z-overlay: 40;
+  --z-drawer: 50;
+  --z-toast: 60;
 }

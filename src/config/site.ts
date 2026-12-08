@@ -7,6 +7,10 @@ export interface SiteConfig {
   defaultLocale: AppLocale;
   locales: readonly AppLocale[];
   ogImage: string;
+  features: {
+    whatsappFloat: boolean;
+    designSystemPreview: boolean;
+  };
   contact: {
     email: string;
     phone: string;
@@ -16,6 +20,7 @@ export interface SiteConfig {
     github: string;
     linkedin: string;
     x: string;
+    instagram: string;
   };
 }
 
@@ -45,14 +50,19 @@ export const siteConfig: SiteConfig = {
   defaultLocale: "ar",
   locales: ["ar", "en"],
   ogImage: "/og/default.png",
+  features: {
+    whatsappFloat: true,
+    designSystemPreview: true,
+  },
   contact: {
     email: "",
     phone: "",
-    whatsapp: "",
+    whatsapp: "201000000000", // TODO: Replace with studio WhatsApp number (digits only)
   },
   socials: {
-    github: "",
-    linkedin: "",
-    x: "",
+    github: "https://github.com",
+    linkedin: "https://linkedin.com",
+    x: "https://x.com",
+    instagram: "https://instagram.com",
   },
 };

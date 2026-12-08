@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const CONTACT_METHODS = ["whatsapp", "call", "email"] as const;
+export const CONTACT_LOCALES = ["ar", "en"] as const;
 export const CUSTOM_PACKAGE_SLUG = "custom";
 
 const EGYPTIAN_PHONE_REGEX = /^(?:\+?20|0020|0)(1[0125]\d{8})$/;
@@ -44,6 +45,7 @@ export const contactSchema = z
       .regex(PACKAGE_SLUG_REGEX, "Invalid package selection."),
     message: z.string().trim().max(1000).optional().or(z.literal("")),
     website: z.string().max(0).optional(), // Hidden honeypot field
+    locale: z.enum(CONTACT_LOCALES).default("ar"),
   })
   .superRefine((data, ctx) => {
     if (data.contact_method === "email" && (!data.email || data.email.length === 0)) {

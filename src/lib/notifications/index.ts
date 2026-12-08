@@ -1,5 +1,5 @@
 import "server-only";
-import { getServerEnv } from "@/lib/env";
+import { getNotificationEnv } from "@/lib/env";
 import { gmailNotificationProvider } from "@/lib/notifications/gmail";
 import { telegramNotificationProvider } from "@/lib/notifications/telegram";
 import type {
@@ -22,7 +22,7 @@ const PROVIDERS: Record<
 export async function notifyNewLead(
   payload: LeadNotificationPayload
 ): Promise<NotificationResult> {
-  const { NOTIFICATION_PROVIDER } = getServerEnv();
+  const { NOTIFICATION_PROVIDER } = getNotificationEnv();
 
   if (NOTIFICATION_PROVIDER === "none") {
     return { ok: true, provider: "none", skipped: true };
