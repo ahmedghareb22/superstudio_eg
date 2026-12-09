@@ -113,6 +113,13 @@ export function OrderForm({
       if (fromSearch) {
         setPackageSlug(fromSearch);
       }
+      if (window.location.hash === "#contact") {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`
+        );
+      }
     };
 
     const handleCustomSelect = (event: Event) => {

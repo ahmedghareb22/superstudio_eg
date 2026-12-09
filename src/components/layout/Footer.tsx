@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import NextLink from "next/link";
 import { Container } from "@/components/layout/Container";
 import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { footerNavItems } from "@/config/navigation";
@@ -135,8 +136,15 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="border-border text-small text-text-faint mt-12 border-t pt-6">
+        <div className="border-border text-small text-text-faint mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
           <p>{tFooter("copyright", { year: currentYear, brand: brandName })}</p>
+          <NextLink
+            href="/admin"
+            prefetch={false}
+            className="text-text-faint hover:text-text inline-flex min-h-11 items-center text-xs transition-colors"
+          >
+            {locale === "ar" ? "لوحة الإدارة" : "Admin"}
+          </NextLink>
         </div>
       </Container>
     </footer>

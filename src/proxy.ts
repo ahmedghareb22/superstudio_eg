@@ -25,6 +25,19 @@ export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
 
+  const localePrefixedAdmin = pathname.match(/^\/(?:ar|en)(\/admin(?:\/.*)?)$/i)?.[1];
+  if (localePrefixedAdmin) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = `/admin${localePrefixedAdmin.slice("/admin".length)}`;
+    return applySecurityHeaders(NextResponse.redirect(redirectUrl, 307), nonce);
+  }
+
+  if (/^\/admin(?:\/.*)?$/i.test(pathname) && !pathname.startsWith("/admin")) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = `/admin${pathname.slice("/admin".length)}`;
+    return applySecurityHeaders(NextResponse.redirect(redirectUrl, 307), nonce);
+  }
+
   if (pathname.startsWith("/api") || pathname.startsWith("/admin")) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-nonce", nonce);
