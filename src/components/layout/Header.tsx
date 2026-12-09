@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Container } from "@/components/layout/Container";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { MobileMenu, type MobileNavLink } from "@/components/layout/MobileMenu";
+import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { buttonVariants } from "@/components/ui/button";
 import { homeAnchorNavItems } from "@/config/navigation";
 import { getSiteSettings } from "@/features/content/queries";
@@ -27,6 +28,7 @@ export async function Header() {
       <Container className="flex h-full items-center justify-between gap-4 lg:gap-8">
         <Link
           href="/"
+          prefetch={false}
           className="text-h4 text-text shrink-0 font-bold tracking-tight whitespace-nowrap"
         >
           {brandName}
@@ -37,13 +39,13 @@ export async function Header() {
           className="hidden items-center gap-6 md:flex lg:gap-8"
         >
           {navLinks.map((item) => (
-            <Link
+            <SectionAnchorLink
               key={item.href}
               href={item.href}
               className="text-small text-text-muted hover:text-text shrink-0 font-medium whitespace-nowrap underline-offset-4 transition-colors hover:underline"
             >
               {item.label}
-            </Link>
+            </SectionAnchorLink>
           ))}
         </nav>
 
@@ -55,7 +57,7 @@ export async function Header() {
             />
           </div>
 
-          <Link
+          <SectionAnchorLink
             href="/#contact"
             className={buttonVariants({
               variant: "primary",
@@ -65,7 +67,7 @@ export async function Header() {
           >
             <span>{tCommon("startProject")}</span>
             <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-          </Link>
+          </SectionAnchorLink>
 
           <MobileMenu
             brandName={brandName}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { FALLBACK_SITE_CONTENT } from "@/config/fallbacks";
 import { siteConfig } from "@/config/site";
 import { resolveAllowedPackageSlug } from "@/features/contact/schema";
 import {
@@ -102,7 +103,13 @@ export default async function HomePage({ params, searchParams }: PageProps) {
 
   const getContentText = (key: string): string => {
     const entry = contentMap[key];
-    return pickLocalizedText(entry?.valueAr, entry?.valueEn, resolvedLocale);
+    if (entry) {
+      return pickLocalizedText(entry.valueAr, entry.valueEn, resolvedLocale);
+    }
+    const fallback = FALLBACK_SITE_CONTENT[key];
+    return fallback
+      ? pickLocalizedText(fallback.valueAr, fallback.valueEn, resolvedLocale)
+      : "";
   };
 
   const preselectedPackageSlug = resolveAllowedPackageSlug(
@@ -176,6 +183,7 @@ export default async function HomePage({ params, searchParams }: PageProps) {
         label={tHome("work.label")}
         title={getContentText("home.work.title")}
         subtitle={getContentText("home.work.subtitle")}
+        emptySubtitle={getContentText("home.work.emptySubtitle")}
         projects={projects}
         labels={{
           featured: tHome("work.featured"),
@@ -206,6 +214,7 @@ export default async function HomePage({ params, searchParams }: PageProps) {
         settings={settings}
         packages={packages}
         initialPackageSlug={preselectedPackageSlug}
+        startingFromLabel={tHome("packages.startingFrom")}
         formLabels={{
           formTitle: tHome("contact.formTitle"),
           nameLabel: tHome("contact.nameLabel"),

@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
+import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ export interface ProjectsSectionProps {
   label: string;
   title: string;
   subtitle: string;
+  emptySubtitle: string;
   projects: readonly ProjectRecord[];
   labels: {
     featured: string;
@@ -31,18 +33,20 @@ export function ProjectsSection({
   label,
   title,
   subtitle,
+  emptySubtitle,
   projects,
   labels,
 }: ProjectsSectionProps) {
   const orderedProjects = [...projects].sort(
     (a, b) => Number(b.featured) - Number(a.featured) || a.sort_order - b.sort_order
   );
+  const activeSubtitle = orderedProjects.length === 0 ? emptySubtitle : subtitle;
 
   return (
     <Section id="work" spacing="lg" className="border-border bg-surface-1/40 border-y">
       <Container>
         <ScrollReveal>
-          <SectionHeading label={label} title={title} description={subtitle} />
+          <SectionHeading label={label} title={title} description={activeSubtitle} />
         </ScrollReveal>
 
         {orderedProjects.length === 0 ? (
@@ -54,8 +58,8 @@ export function ProjectsSection({
                   {labels.comingSoonBody}
                 </p>
               </div>
-              <a
-                href="#contact"
+              <SectionAnchorLink
+                href="/#contact"
                 className={buttonVariants({ variant: "primary", size: "md" })}
               >
                 <span>{labels.comingSoonCta}</span>
@@ -63,7 +67,7 @@ export function ProjectsSection({
                   className="size-4 shrink-0 rtl:rotate-180"
                   aria-hidden="true"
                 />
-              </a>
+              </SectionAnchorLink>
             </div>
           </ScrollReveal>
         ) : (

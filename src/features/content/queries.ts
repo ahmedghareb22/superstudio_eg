@@ -45,7 +45,7 @@ const fetchCachedSettings = unstable_cache(
       return FALLBACK_SITE_SETTINGS;
     }
   },
-  ["public-site-settings"],
+  ["public-site-settings-v2"],
   {
     tags: [CONTENT_TAGS.settings],
     revalidate: DEFAULT_CACHE_REVALIDATE_SECONDS,
@@ -91,7 +91,7 @@ const fetchCachedAllSiteContent = unstable_cache(
       return merged;
     }
   },
-  ["public-site-content"],
+  ["public-site-content-v2"],
   {
     tags: [CONTENT_TAGS.content],
     revalidate: DEFAULT_CACHE_REVALIDATE_SECONDS,

@@ -27,6 +27,7 @@ export interface ContactCtaSectionProps {
   settings: SiteSettingsRecord;
   packages: readonly PackageRecord[];
   initialPackageSlug: string;
+  startingFromLabel: string;
   formLabels: OrderFormLabels;
 }
 
@@ -42,11 +43,12 @@ export function ContactCtaSection({
   settings,
   packages,
   initialPackageSlug,
+  startingFromLabel,
   formLabels,
 }: ContactCtaSectionProps) {
   const packageOptions: OrderFormPackageOption[] = packages.map((pkg) => ({
     slug: pkg.slug,
-    label: `${pickLocalizedText(pkg.name_ar, pkg.name_en, locale)} — ${formatPrice(pkg.price, locale)}`,
+    label: `${pickLocalizedText(pkg.name_ar, pkg.name_en, locale)} — ${pkg.is_starting_from ? `${startingFromLabel} ` : ""}${formatPrice(pkg.price, locale)}`,
   }));
 
   const address = pickLocalizedText(settings.address_ar, settings.address_en, locale);
@@ -140,7 +142,6 @@ export function ContactCtaSection({
 
           <ScrollReveal delayIndex={1} className="lg:col-span-7">
             <OrderForm
-              key={initialPackageSlug}
               locale={locale}
               packages={packageOptions}
               initialPackageSlug={initialPackageSlug}

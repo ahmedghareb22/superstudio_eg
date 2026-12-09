@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Container } from "@/components/layout/Container";
+import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { footerNavItems } from "@/config/navigation";
 import { getSiteContent, getSiteSettings } from "@/features/content/queries";
 import { pickLocalizedText } from "@/features/content/types";
@@ -47,6 +48,7 @@ export async function Footer() {
           <div className="space-y-3 lg:col-span-1">
             <Link
               href="/"
+              prefetch={false}
               className="text-h4 text-text inline-block font-bold tracking-tight"
             >
               {brandName}
@@ -61,12 +63,12 @@ export async function Footer() {
             <ul className="flex flex-col gap-1">
               {footerNavItems.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <SectionAnchorLink
                     href={item.href}
                     className="text-small text-text-muted hover:text-text inline-flex min-h-11 items-center transition-colors"
                   >
                     {tNav(item.key)}
-                  </Link>
+                  </SectionAnchorLink>
                 </li>
               ))}
             </ul>

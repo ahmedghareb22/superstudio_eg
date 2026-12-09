@@ -64,12 +64,9 @@ export interface OrderFormProps {
   labels: OrderFormLabels;
 }
 
-function readPackageFromHash(allowedSlugs: readonly string[]): string | null {
+function readPackageFromSearch(allowedSlugs: readonly string[]): string | null {
   if (typeof window === "undefined") return null;
-  const hash = window.location.hash;
-  const qIndex = hash.indexOf("?");
-  if (qIndex === -1) return null;
-  const params = new URLSearchParams(hash.slice(qIndex + 1));
+  const params = new URLSearchParams(window.location.search);
   const raw = params.get("package");
   if (!raw) return null;
   return resolveAllowedPackageSlug(raw, allowedSlugs);
@@ -86,15 +83,15 @@ export function OrderForm({
   const [isPending, startTransition] = useTransition();
 
   const allowedSlugs = useMemo(() => packages.map((pkg) => pkg.slug), [packages]);
+  const resolvedInitialSlug = resolveAllowedPackageSlug(initialPackageSlug, allowedSlugs);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [contactMethod, setContactMethod] = useState<ContactMethod>("whatsapp");
   const [email, setEmail] = useState("");
   const [businessName, setBusinessName] = useState("");
-  const [packageSlug, setPackageSlug] = useState<string>(() =>
-    resolveAllowedPackageSlug(initialPackageSlug, allowedSlugs)
-  );
+  const [prevInitialSlug, setPrevInitialSlug] = useState<string>(resolvedInitialSlug);
+  const [packageSlug, setPackageSlug] = useState<string>(resolvedInitialSlug);
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
 
@@ -104,11 +101,17 @@ export function OrderForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
 
+  if (resolvedInitialSlug !== prevInitialSlug) {
+    setPrevInitialSlug(resolvedInitialSlug);
+    setPackageSlug(resolvedInitialSlug);
+    setSubmittedMessage(null);
+  }
+
   useEffect(() => {
-    const syncFromHash = () => {
-      const fromHash = readPackageFromHash(allowedSlugs);
-      if (fromHash) {
-        setPackageSlug(fromHash);
+    const syncFromSearch = () => {
+      const fromSearch = readPackageFromSearch(allowedSlugs);
+      if (fromSearch) {
+        setPackageSlug(fromSearch);
       }
     };
 
@@ -119,13 +122,13 @@ export function OrderForm({
       setSubmittedMessage(null);
     };
 
-    const frame = window.requestAnimationFrame(syncFromHash);
-    window.addEventListener("hashchange", syncFromHash);
+    const frame = window.requestAnimationFrame(syncFromSearch);
+    window.addEventListener("popstate", syncFromSearch);
     window.addEventListener("superstudio:select-package", handleCustomSelect);
 
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("popstate", syncFromSearch);
       window.removeEventListener("superstudio:select-package", handleCustomSelect);
     };
   }, [allowedSlugs]);
@@ -242,13 +245,13 @@ export function OrderForm({
       {/* Hidden honeypot input for automated abuse prevention */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-[9999px] h-0 w-0 overflow-hidden opacity-0"
+        className="pointer-events-none fixed -top-[9999px] h-px w-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
       >
-        <label htmlFor={`${baseId}-website`}>Website</label>
         <input
           id={`${baseId}-website`}
           type="text"
           name="website"
+          aria-hidden="true"
           value={honeypot}
           onChange={(e) => setHoneypot(e.target.value)}
           tabIndex={-1}

@@ -16,17 +16,21 @@ export async function getSession() {
     return null;
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
 
-  if (error || !user) {
+    if (error || !user) {
+      return null;
+    }
+
+    return user;
+  } catch {
     return null;
   }
-
-  return user;
 }
 
 // Non-redirecting admin check for login page redirection.
@@ -35,31 +39,35 @@ export async function getOptionalAdminSession(): Promise<AdminSession | null> {
     return null;
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
 
-  if (error || !user) {
+    if (error || !user) {
+      return null;
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("admin_profiles")
+      .select("user_id, role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      return null;
+    }
+
+    return {
+      userId: user.id,
+      email: user.email ?? null,
+      role: profile.role,
+    };
+  } catch {
     return null;
   }
-
-  const { data: profile, error: profileError } = await supabase
-    .from("admin_profiles")
-    .select("user_id, role")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (profileError || !profile) {
-    return null;
-  }
-
-  return {
-    userId: user.id,
-    email: user.email ?? null,
-    role: profile.role,
-  };
 }
 
 // Verifies server-validated user via supabase.auth.getUser() and checks admin_profiles role.
@@ -71,33 +79,49 @@ export async function requireAdmin(): Promise<AdminSession> {
     redirect("/admin/login");
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  let verifiedUserId: string | null = null;
+  let verifiedUserEmail: string | null = null;
+  let verifiedRole: AdminRole | null = null;
 
-  if (error || !user) {
-    console.warn("Admin session missing or expired; redirecting to login.");
-    redirect("/admin/login");
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      console.warn("Admin session missing or expired; redirecting to login.");
+    } else {
+      const { data: profile, error: profileError } = await supabase
+        .from("admin_profiles")
+        .select("user_id, role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (profileError || !profile) {
+        console.warn("Authenticated user lacks admin_profiles authorization.", {
+          userId: user.id,
+        });
+      } else {
+        verifiedUserId = user.id;
+        verifiedUserEmail = user.email ?? null;
+        verifiedRole = profile.role;
+      }
+    }
+  } catch (err) {
+    console.warn("Admin session verification failed; redirecting to login.", {
+      reason: err instanceof Error ? err.message : "Unknown error",
+    });
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("admin_profiles")
-    .select("user_id, role")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (profileError || !profile) {
-    console.warn("Authenticated user lacks admin_profiles authorization.", {
-      userId: user.id,
-    });
+  if (!verifiedUserId || !verifiedRole) {
     redirect("/admin/login");
   }
 
   return {
-    userId: user.id,
-    email: user.email ?? null,
-    role: profile.role,
+    userId: verifiedUserId,
+    email: verifiedUserEmail,
+    role: verifiedRole,
   };
 }

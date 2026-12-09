@@ -9,13 +9,21 @@ export async function verifySameOrigin(): Promise<boolean> {
     return true;
   }
 
-  const forwardedHost = reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host");
+  const rawForwardedHost = reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host");
+  const forwardedHost = rawForwardedHost?.split(",")[0]?.trim().toLowerCase();
+
   try {
-    const originHost = new URL(origin).host;
+    const originHost = new URL(origin).host.toLowerCase();
     if (forwardedHost && originHost === forwardedHost) {
       return true;
     }
-    const configuredHost = new URL(siteConfig.url).host;
+
+    const appUrl = process.env.APP_URL?.trim();
+    if (appUrl && originHost === new URL(appUrl).host.toLowerCase()) {
+      return true;
+    }
+
+    const configuredHost = new URL(siteConfig.url).host.toLowerCase();
     return originHost === configuredHost;
   } catch {
     return false;

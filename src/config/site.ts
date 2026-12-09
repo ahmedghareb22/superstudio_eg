@@ -55,9 +55,9 @@ export const siteConfig: SiteConfig = {
     designSystemPreview: true,
   },
   contact: {
-    email: "",
-    phone: "",
-    whatsapp: "201000000000", // TODO: Replace with studio WhatsApp number (digits only)
+    email: "ahmed2003ghareb@gmail.com",
+    phone: "+201286266142",
+    whatsapp: "201286266142",
   },
   socials: {
     github: "https://github.com",

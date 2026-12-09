@@ -300,3 +300,7 @@ export function hasGitHubEnv(): boolean {
     emptyToUndefined(process.env.GITHUB_USERNAME)
   );
 }
+
+export function isIndexingAllowed(): boolean {
+  return emptyToUndefined(process.env.ALLOW_INDEXING)?.toLowerCase() === "true";
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { isIndexingAllowed } from "@/lib/env";
 import type { AppLocale } from "@/lib/i18n/routing";
 
 export interface BuildMetadataOptions {
@@ -39,6 +40,7 @@ export function buildMetadata({
     ? title
     : `${title} | ${siteConfig.name}`;
   const ogImageUrl = image.startsWith("http") ? image : `${siteConfig.url}${image}`;
+  const shouldNoIndex = noIndex || !isIndexingAllowed();
 
   return {
     title: fullTitle,
@@ -74,7 +76,7 @@ export function buildMetadata({
       description,
       images: [ogImageUrl],
     },
-    robots: noIndex
+    robots: shouldNoIndex
       ? {
           index: false,
           follow: false,

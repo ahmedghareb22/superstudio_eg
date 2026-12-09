@@ -130,14 +130,14 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
             </span>
           </div>
 
-          <Link
+          <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
             className="text-small text-text-muted hover:text-text transition-colors"
           >
             معاينة الموقع العام
-          </Link>
+          </a>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">

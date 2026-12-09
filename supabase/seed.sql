@@ -26,9 +26,9 @@ INSERT INTO public.site_settings (
 VALUES (
   true,
   'Super Studio EG',
-  '201000000000',
-  'hello@superstudioeg.com',
-  '+201000000000',
+  '201286266142',
+  'ahmed2003ghareb@gmail.com',
+  '+201286266142',
   'https://facebook.com',
   'https://instagram.com',
   'https://tiktok.com',

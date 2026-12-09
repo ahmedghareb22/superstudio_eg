@@ -1,8 +1,22 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { isIndexingAllowed } from "@/lib/env";
 
-// Disallow crawling of admin and API routes.
+export const dynamic = "force-dynamic";
+
+// Disallow all crawling unless ALLOW_INDEXING is explicitly "true".
 export default function robots(): MetadataRoute.Robots {
+  if (!isIndexingAllowed()) {
+    return {
+      rules: [
+        {
+          userAgent: "*",
+          disallow: "/",
+        },
+      ],
+    };
+  }
+
   return {
     rules: [
       {

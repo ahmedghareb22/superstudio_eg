@@ -4,9 +4,9 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useId, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
-import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface MobileNavLink {
@@ -93,14 +93,14 @@ export function MobileMenu(props: MobileMenuProps) {
 
                 <nav aria-label={props.brandName} className="mt-6 flex flex-col gap-1">
                   {props.links.map((item) => (
-                    <Link
+                    <SectionAnchorLink
                       key={item.href}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
                       className="text-body text-text hover:bg-surface-2 inline-flex min-h-11 items-center rounded-[12px] px-3 font-medium transition-colors"
                     >
                       {item.label}
-                    </Link>
+                    </SectionAnchorLink>
                   ))}
                 </nav>
               </div>
@@ -112,7 +112,7 @@ export function MobileMenu(props: MobileMenuProps) {
                     ariaLabel={props.switchLanguageAriaLabel}
                   />
                 </div>
-                <Link
+                <SectionAnchorLink
                   href="/#contact"
                   onClick={() => setIsOpen(false)}
                   className={cn(
@@ -125,7 +125,7 @@ export function MobileMenu(props: MobileMenuProps) {
                     className="size-4 shrink-0 rtl:rotate-180"
                     aria-hidden="true"
                   />
-                </Link>
+                </SectionAnchorLink>
               </div>
             </motion.div>
           </div>

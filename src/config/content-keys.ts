@@ -104,6 +104,15 @@ export const CONTENT_KEYS: readonly ContentKeyDefinition[] = [
     multiline: true,
   },
   {
+    key: "home.work.emptySubtitle",
+    labelAr: "وصف قسم الأعمال عند عدم وجود مشاريع منشورة",
+    labelEn: "Projects section subtitle (empty state)",
+    defaultAr: "مساحة مخصصة لاستعراض الهويات والمواقع والتجارب الرقمية فور نشرها.",
+    defaultEn:
+      "A curated space for brand identities, content systems, and web launches as they go live.",
+    multiline: true,
+  },
+  {
     key: "home.faq.title",
     labelAr: "عنوان قسم الأسئلة الشائعة",
     labelEn: "FAQ section title",

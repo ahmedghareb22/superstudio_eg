@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import {
+  AdminLoginForm,
+  type AdminLoginEnvDiagnostics,
+} from "@/components/admin/AdminLoginForm";
 import {
   Card,
   CardContent,
@@ -10,8 +13,60 @@ import {
 } from "@/components/ui/card";
 import { getOptionalAdminSession } from "@/features/auth/session";
 import { hasSupabaseAdminEnv, hasSupabasePublicEnv } from "@/lib/env";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+async function probeAdminDiagnostics(): Promise<AdminLoginEnvDiagnostics> {
+  const supabasePublicReady = hasSupabasePublicEnv();
+  const serviceRoleReady = hasSupabaseAdminEnv();
+
+  if (!supabasePublicReady || !serviceRoleReady) {
+    return {
+      supabasePublicReady,
+      serviceRoleReady,
+      adminTableReachable: false,
+      adminCount: null,
+      probeError: !serviceRoleReady
+        ? "SUPABASE_SERVICE_ROLE_KEY is not configured."
+        : null,
+    };
+  }
+
+  try {
+    const admin = createSupabaseAdminClient();
+    const { count, error } = await admin
+      .from("admin_profiles")
+      .select("user_id", { count: "exact", head: true });
+
+    if (error) {
+      return {
+        supabasePublicReady,
+        serviceRoleReady,
+        adminTableReachable: false,
+        adminCount: null,
+        probeError: error.message,
+      };
+    }
+
+    return {
+      supabasePublicReady,
+      serviceRoleReady,
+      adminTableReachable: true,
+      adminCount: count ?? 0,
+      probeError: null,
+    };
+  } catch (err) {
+    return {
+      supabasePublicReady,
+      serviceRoleReady,
+      adminTableReachable: false,
+      adminCount: null,
+      probeError: err instanceof Error ? err.message : "Failed to query admin_profiles",
+    };
+  }
+}
 
 export default async function AdminLoginPage() {
   const existingAdmin = await getOptionalAdminSession();
@@ -21,10 +76,26 @@ export default async function AdminLoginPage() {
 
   const supabaseReady = hasSupabasePublicEnv();
   const serviceRoleReady = hasSupabaseAdminEnv();
+  const diagnosticsEnabled = process.env.NODE_ENV !== "production";
+
+  const envDiagnostics = diagnosticsEnabled
+    ? await probeAdminDiagnostics()
+    : {
+        supabasePublicReady: supabaseReady,
+        serviceRoleReady,
+        adminTableReachable: false,
+        adminCount: null,
+        probeError: null,
+      };
 
   return (
-    <main className="bg-bg text-text flex min-h-dvh items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
+    <main className="bg-bg text-text flex min-h-dvh items-center justify-center p-4 sm:p-6">
+      <div
+        className={cn(
+          "w-full space-y-6",
+          diagnosticsEnabled && supabaseReady ? "max-w-5xl" : "max-w-md"
+        )}
+      >
         <div className="space-y-2 text-center">
           <p className="tech-label">SUPER STUDIO EG</p>
           <h1 className="text-h2 font-bold">دخول لوحة الإدارة</h1>
@@ -59,25 +130,20 @@ export default async function AdminLoginPage() {
                 ثم <span dir="ltr">supabase/seed.sql</span> وأضف حساب المدير في{" "}
                 <span dir="ltr">admin_profiles</span>.
               </p>
-              <Link href="/" className="text-text underline underline-offset-4">
+              <Link
+                href="/"
+                prefetch={false}
+                className="text-text underline underline-offset-4"
+              >
                 العودة للصفحة الرئيسية
               </Link>
             </CardContent>
           </Card>
         ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>تسجيل الدخول</CardTitle>
-              <CardDescription>
-                {serviceRoleReady
-                  ? "أدخل البريد الإلكتروني وكلمة المرور المسجلين في Supabase Auth."
-                  : "تنبيه: SUPABASE_SERVICE_ROLE_KEY غير مضبوط بعد لبعض العمليات."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <AdminLoginForm />
-            </CardContent>
-          </Card>
+          <AdminLoginForm
+            diagnosticsEnabled={diagnosticsEnabled}
+            envDiagnostics={envDiagnostics}
+          />
         )}
       </div>
     </main>

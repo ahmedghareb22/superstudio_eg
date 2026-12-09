@@ -12,7 +12,7 @@ import {
   type PackageRecord,
 } from "@/features/content/types";
 import { formatPrice } from "@/lib/format";
-import type { AppLocale } from "@/lib/i18n/routing";
+import { routing, type AppLocale } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
 import type { PackageType } from "@/types/database";
 
@@ -75,13 +75,17 @@ export function PackagesTabs({ locale, packages, labels }: PackagesTabsProps) {
     }
   };
 
+  const getPackageHref = (rawSlug: string): string => {
+    const safeSlug = resolveAllowedPackageSlug(rawSlug, activePackageSlugs);
+    const basePath = locale === routing.defaultLocale ? "/" : `/${locale}`;
+    return `${basePath}?package=${encodeURIComponent(safeSlug)}`;
+  };
+
   const handleSelectPackage = (event: MouseEvent<HTMLAnchorElement>, rawSlug: string) => {
     event.preventDefault();
     const safeSlug = resolveAllowedPackageSlug(rawSlug, activePackageSlugs);
-    const nextHash = `#contact?package=${encodeURIComponent(safeSlug)}`;
-    if (window.location.hash !== nextHash) {
-      window.history.pushState(null, "", nextHash);
-    }
+    const nextUrl = getPackageHref(safeSlug);
+    window.history.replaceState(null, "", nextUrl);
     window.dispatchEvent(
       new CustomEvent("superstudio:select-package", { detail: safeSlug })
     );
@@ -192,7 +196,7 @@ export function PackagesTabs({ locale, packages, labels }: PackagesTabsProps) {
                     </div>
 
                     <a
-                      href={`#contact?package=${encodeURIComponent(pkg.slug)}`}
+                      href={getPackageHref(pkg.slug)}
                       onClick={(e) => handleSelectPackage(e, pkg.slug)}
                       className={buttonVariants({
                         variant: "secondary",
@@ -317,7 +321,7 @@ export function PackagesTabs({ locale, packages, labels }: PackagesTabsProps) {
                   </div>
 
                   <a
-                    href={`#contact?package=${encodeURIComponent(pkg.slug)}`}
+                    href={getPackageHref(pkg.slug)}
                     onClick={(e) => handleSelectPackage(e, pkg.slug)}
                     className={cn(
                       buttonVariants({
