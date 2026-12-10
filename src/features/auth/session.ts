@@ -73,9 +73,6 @@ export async function getOptionalAdminSession(): Promise<AdminSession | null> {
 // Verifies server-validated user via supabase.auth.getUser() and checks admin_profiles role.
 export async function requireAdmin(): Promise<AdminSession> {
   if (!hasSupabasePublicEnv()) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("Supabase environment variables are required in production.");
-    }
     redirect("/admin/login");
   }
 

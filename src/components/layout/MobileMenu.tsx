@@ -2,12 +2,15 @@
 
 import { ArrowRight, Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import { useCallback, useId, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { cn } from "@/lib/utils";
+
+const BRAND_LOGO_SRC = "/assets/aistudio/super_studio_transparent_cropped_5e437fc2.png";
 
 export interface MobileNavLink {
   label: string;
@@ -80,7 +83,13 @@ export function MobileMenu(props: MobileMenuProps) {
             >
               <div>
                 <div className="border-border flex items-center justify-between gap-4 border-b pb-4">
-                  <span className="text-body text-text font-bold">{props.brandName}</span>
+                  <Image
+                    src={BRAND_LOGO_SRC}
+                    alt={props.brandName}
+                    width={1341}
+                    height={696}
+                    className="h-9 w-auto object-contain"
+                  />
                   <Button
                     variant="ghost"
                     size="icon"

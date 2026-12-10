@@ -43,10 +43,9 @@ export function buildCspHeader({
   const scriptSrc =
     isDev || isPreview
       ? "'self' 'unsafe-inline' 'unsafe-eval'"
-      : ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'"].join(" ");
+      : ["'self'", `'nonce-${nonce}'`].join(" ");
 
-  const styleSrc =
-    isDev || isPreview ? "'self' 'unsafe-inline'" : `'self' 'nonce-${nonce}'`;
+  const styleSrc = "'self' 'unsafe-inline'";
 
   const imgSrc = [
     "'self'",

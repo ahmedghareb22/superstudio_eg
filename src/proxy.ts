@@ -1,22 +1,27 @@
 import createIntlMiddleware from "next-intl/middleware";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/lib/i18n/routing";
 import { getSecurityHeaders } from "@/lib/security/headers";
 
 const handleI18nRouting = createIntlMiddleware(routing);
 
-function applySecurityHeaders(response: NextResponse, nonce: string): NextResponse {
-  const headers = getSecurityHeaders({
+function buildRequestSecurityHeaders(nonce: string) {
+  return getSecurityHeaders({
     nonce,
     isDev: process.env.NODE_ENV !== "production",
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   });
+}
 
+function applySecurityHeaders(
+  response: NextResponse,
+  nonce: string,
+  headers: ReturnType<typeof buildRequestSecurityHeaders>
+): NextResponse {
   for (const header of headers) {
     response.headers.set(header.key, header.value);
   }
   response.headers.set("x-nonce", nonce);
-  response.headers.set("x-middleware-request-x-nonce", nonce);
 
   return response;
 }
@@ -24,31 +29,49 @@ function applySecurityHeaders(response: NextResponse, nonce: string): NextRespon
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const securityHeaders = buildRequestSecurityHeaders(nonce);
+  const cspHeader =
+    securityHeaders.find((header) => header.key === "Content-Security-Policy")?.value ??
+    "";
 
   const localePrefixedAdmin = pathname.match(/^\/(?:ar|en)(\/admin(?:\/.*)?)$/i)?.[1];
   if (localePrefixedAdmin) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = `/admin${localePrefixedAdmin.slice("/admin".length)}`;
-    return applySecurityHeaders(NextResponse.redirect(redirectUrl, 307), nonce);
+    return applySecurityHeaders(
+      NextResponse.redirect(redirectUrl, 307),
+      nonce,
+      securityHeaders
+    );
   }
 
   if (/^\/admin(?:\/.*)?$/i.test(pathname) && !pathname.startsWith("/admin")) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = `/admin${pathname.slice("/admin".length)}`;
-    return applySecurityHeaders(NextResponse.redirect(redirectUrl, 307), nonce);
-  }
-
-  if (pathname.startsWith("/api") || pathname.startsWith("/admin")) {
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-nonce", nonce);
     return applySecurityHeaders(
-      NextResponse.next({ request: { headers: requestHeaders } }),
-      nonce
+      NextResponse.redirect(redirectUrl, 307),
+      nonce,
+      securityHeaders
     );
   }
 
-  const response = handleI18nRouting(request);
-  return applySecurityHeaders(response, nonce);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  if (cspHeader) {
+    requestHeaders.set("Content-Security-Policy", cspHeader);
+  }
+
+  if (pathname.startsWith("/api") || pathname.startsWith("/admin")) {
+    return applySecurityHeaders(
+      NextResponse.next({ request: { headers: requestHeaders } }),
+      nonce,
+      securityHeaders
+    );
+  }
+
+  const intlRequest = new NextRequest(request, { headers: requestHeaders });
+  const response = handleI18nRouting(intlRequest);
+  return applySecurityHeaders(response, nonce, securityHeaders);
 }
 
 export const config = {

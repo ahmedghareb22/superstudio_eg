@@ -84,15 +84,26 @@ function emptyToUndefined(value: string | undefined): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
+function normalizeOptionalSiteUrl(value: string | undefined): string | undefined {
+  const trimmed = emptyToUndefined(value);
+  if (!trimmed) {
+    return undefined;
+  }
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return z.url().safeParse(withProtocol).success ? withProtocol : undefined;
+}
+
 export function getClientEnv(): ClientEnv {
   if (cachedClientEnv) {
     return cachedClientEnv;
   }
 
   const parsed = clientEnvSchema.safeParse({
-    NEXT_PUBLIC_SITE_URL: emptyToUndefined(process.env.NEXT_PUBLIC_SITE_URL),
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SITE_URL: normalizeOptionalSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
+    NEXT_PUBLIC_SUPABASE_URL: emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_URL),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: emptyToUndefined(
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ),
   });
 
   if (!parsed.success) {

@@ -14,22 +14,26 @@ const uuidSchema = z.uuid();
 // Admin-only query: lists leads newest first, optionally filtered by status.
 export async function getAdminLeads(status?: LeadStatus): Promise<LeadRecord[]> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
+  try {
+    const supabase = await createSupabaseServerClient();
 
-  let query = supabase
-    .from("leads")
-    .select("*")
-    .order("created_at", { ascending: false });
+    let query = supabase
+      .from("leads")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-  if (status) {
-    query = query.eq("status", status);
-  }
+    if (status) {
+      query = query.eq("status", status);
+    }
 
-  const { data, error } = await query;
-  if (error || !data) {
+    const { data, error } = await query;
+    if (error || !data) {
+      return [];
+    }
+    return data;
+  } catch {
     return [];
   }
-  return data;
 }
 
 // Admin-only query: fetches a single lead by UUID.
@@ -40,17 +44,21 @@ export async function getAdminLeadById(leadId: string): Promise<LeadRecord | nul
     return null;
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("leads")
-    .select("*")
-    .eq("id", parsedId.data)
-    .maybeSingle();
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("leads")
+      .select("*")
+      .eq("id", parsedId.data)
+      .maybeSingle();
 
-  if (error || !data) {
+    if (error || !data) {
+      return null;
+    }
+    return data;
+  } catch {
     return null;
   }
-  return data;
 }
 
 // Pure contact link helpers for the admin dashboard (no pre-filled personal data).

@@ -34,100 +34,136 @@ export interface AdminSiteContentRow {
 
 export async function getAdminDashboardData(): Promise<AdminDashboardData> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
+  try {
+    const supabase = await createSupabaseServerClient();
 
-  const [newLeadsRes, projectsRes, packagesRes, servicesRes, recentLeadsRes] =
-    await Promise.all([
-      supabase
-        .from("leads")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "new"),
-      supabase
-        .from("projects")
-        .select("id", { count: "exact", head: true })
-        .eq("published", true),
-      supabase
-        .from("packages")
-        .select("id", { count: "exact", head: true })
-        .eq("active", true),
-      supabase
-        .from("services")
-        .select("id", { count: "exact", head: true })
-        .eq("active", true),
-      supabase
-        .from("leads")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(5),
-    ]);
+    const [newLeadsRes, projectsRes, packagesRes, servicesRes, recentLeadsRes] =
+      await Promise.all([
+        supabase
+          .from("leads")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "new"),
+        supabase
+          .from("projects")
+          .select("id", { count: "exact", head: true })
+          .eq("published", true),
+        supabase
+          .from("packages")
+          .select("id", { count: "exact", head: true })
+          .eq("active", true),
+        supabase
+          .from("services")
+          .select("id", { count: "exact", head: true })
+          .eq("active", true),
+        supabase
+          .from("leads")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(5),
+      ]);
 
-  return {
-    newLeadsCount: newLeadsRes.count ?? 0,
-    publishedProjectsCount: projectsRes.count ?? 0,
-    activePackagesCount: packagesRes.count ?? 0,
-    activeServicesCount: servicesRes.count ?? 0,
-    recentLeads: recentLeadsRes.data ?? [],
-  };
+    return {
+      newLeadsCount: newLeadsRes.count ?? 0,
+      publishedProjectsCount: projectsRes.count ?? 0,
+      activePackagesCount: packagesRes.count ?? 0,
+      activeServicesCount: servicesRes.count ?? 0,
+      recentLeads: recentLeadsRes.data ?? [],
+    };
+  } catch (err) {
+    console.error("Failed to fetch admin dashboard data.", {
+      reason: err instanceof Error ? err.message : "Unknown error",
+    });
+    return {
+      newLeadsCount: 0,
+      publishedProjectsCount: 0,
+      activePackagesCount: 0,
+      activeServicesCount: 0,
+      recentLeads: [],
+    };
+  }
 }
 
 export async function getAdminPackages(): Promise<PackageRecord[]> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("packages")
-    .select("*")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("packages")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
 
-  if (error || !data) return [];
-  return data;
+    if (error || !data) return [];
+    return data;
+  } catch {
+    return [];
+  }
 }
 
 export async function getAdminServices(): Promise<ServiceRecord[]> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("services")
-    .select("*")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("services")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
 
-  if (error || !data) return [];
-  return data;
+    if (error || !data) return [];
+    return data;
+  } catch {
+    return [];
+  }
 }
 
 export async function getAdminProcessSteps(): Promise<ProcessStepRecord[]> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("process_steps")
-    .select("*")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("process_steps")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
 
-  if (error || !data) return [];
-  return data;
+    if (error || !data) return [];
+    return data;
+  } catch {
+    return [];
+  }
 }
 
 export async function getAdminFaqs(): Promise<FaqRecord[]> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("faqs")
-    .select("*")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("faqs")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
 
-  if (error || !data) return [];
-  return data;
+    if (error || !data) return [];
+    return data;
+  } catch {
+    return [];
+  }
 }
 
 export async function getAdminSiteContentRows(): Promise<AdminSiteContentRow[]> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.from("site_content").select("key, value_ar, value_en");
+  let storedMap = new Map<string, { key: string; value_ar: string; value_en: string }>();
 
-  const storedMap = new Map((data ?? []).map((row) => [row.key, row]));
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data } = await supabase
+      .from("site_content")
+      .select("key, value_ar, value_en");
+    storedMap = new Map((data ?? []).map((row) => [row.key, row]));
+  } catch {
+    storedMap = new Map();
+  }
 
   return CONTENT_KEYS.map((def) => {
     const existing = storedMap.get(def.key);
@@ -145,30 +181,38 @@ export async function getAdminSiteContentRows(): Promise<AdminSiteContentRow[]> 
 
 export async function getAdminSiteSettings(): Promise<SiteSettingsRecord> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("site_settings")
-    .select("*")
-    .limit(1)
-    .maybeSingle();
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
 
-  if (error || !data) {
+    if (error || !data) {
+      return FALLBACK_SITE_SETTINGS;
+    }
+    return data;
+  } catch {
     return FALLBACK_SITE_SETTINGS;
   }
-  return data;
 }
 
 export async function getAdminProjects(): Promise<ProjectRecord[]> {
   await requireAdmin();
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("projects")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
 
-  if (error || !data) return [];
-  return data;
+    if (error || !data) return [];
+    return data;
+  } catch {
+    return [];
+  }
 }
 
 export async function getAdminProjectById(id: string): Promise<ProjectRecord | null> {
@@ -176,13 +220,17 @@ export async function getAdminProjectById(id: string): Promise<ProjectRecord | n
   const parsed = z.uuid().safeParse(id);
   if (!parsed.success) return null;
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("id", parsed.data)
-    .maybeSingle();
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("projects")
+      .select("*")
+      .eq("id", parsed.data)
+      .maybeSingle();
 
-  if (error || !data) return null;
-  return data;
+    if (error || !data) return null;
+    return data;
+  } catch {
+    return null;
+  }
 }

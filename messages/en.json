@@ -168,5 +168,13 @@
     "revealItemTwo": "Second card — 60ms delay",
     "revealItemThree": "Third card — 120ms delay",
     "revealItemSubtext": "Triggered once via IntersectionObserver and disabled when reduced motion is active."
+  },
+  "notFound": {
+    "eyebrow": "Error 404 · Page Not Found",
+    "title": "The page you are looking for doesn't exist",
+    "description": "This link may have been moved, removed, or typed incorrectly. Head back to the homepage or jump directly to our services and packages.",
+    "backHome": "Back to home",
+    "contactUs": "Start your project",
+    "quickLinksHeading": "Quick links"
   }
 }

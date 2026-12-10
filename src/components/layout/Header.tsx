@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Container } from "@/components/layout/Container";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -8,6 +9,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { homeAnchorNavItems } from "@/config/navigation";
 import { getSiteSettings } from "@/features/content/queries";
 import { Link } from "@/lib/i18n/navigation";
+
+const BRAND_LOGO_SRC = "/assets/aistudio/super_studio_transparent_cropped_5e437fc2.png";
 
 export async function Header() {
   const [locale, tCommon, tNav, settings] = await Promise.all([
@@ -29,9 +32,16 @@ export async function Header() {
         <Link
           href="/"
           prefetch={false}
-          className="text-h4 text-text shrink-0 font-bold tracking-tight whitespace-nowrap"
+          className="focus-visible:ring-accent-blue inline-flex shrink-0 items-center rounded-(--radius-sm) focus-visible:ring-2 focus-visible:outline-none"
         >
-          {brandName}
+          <Image
+            src={BRAND_LOGO_SRC}
+            alt={brandName}
+            width={1341}
+            height={696}
+            priority
+            className="h-10 w-auto object-contain sm:h-11"
+          />
         </Link>
 
         <nav

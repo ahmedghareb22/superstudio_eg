@@ -38,7 +38,8 @@ async function probeAdminDiagnostics(): Promise<AdminLoginEnvDiagnostics> {
     const admin = createSupabaseAdminClient();
     const { count, error } = await admin
       .from("admin_profiles")
-      .select("user_id", { count: "exact", head: true });
+      .select("user_id", { count: "exact" })
+      .limit(1);
 
     if (error) {
       return {
@@ -46,7 +47,11 @@ async function probeAdminDiagnostics(): Promise<AdminLoginEnvDiagnostics> {
         serviceRoleReady,
         adminTableReachable: false,
         adminCount: null,
-        probeError: error.message,
+        probeError:
+          error.message ||
+          error.details ||
+          error.code ||
+          "Failed to query admin_profiles",
       };
     }
 

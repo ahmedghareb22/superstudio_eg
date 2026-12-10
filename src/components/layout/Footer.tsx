@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import Image from "next/image";
 import NextLink from "next/link";
 import { Container } from "@/components/layout/Container";
 import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
@@ -8,6 +9,8 @@ import { pickLocalizedText } from "@/features/content/types";
 import { Link } from "@/lib/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n/routing";
 import { sanitizeHttpUrl } from "@/lib/security/sanitize";
+
+const BRAND_LOGO_SRC = "/assets/aistudio/super_studio_transparent_cropped_5e437fc2.png";
 
 export async function Footer() {
   const [rawLocale, tCommon, tNav, tFooter, settings, contentMap] = await Promise.all([
@@ -50,9 +53,15 @@ export async function Footer() {
             <Link
               href="/"
               prefetch={false}
-              className="text-h4 text-text inline-block font-bold tracking-tight"
+              className="focus-visible:ring-accent-blue inline-flex items-center rounded-(--radius-sm) focus-visible:ring-2 focus-visible:outline-none"
             >
-              {brandName}
+              <Image
+                src={BRAND_LOGO_SRC}
+                alt={brandName}
+                width={1341}
+                height={696}
+                className="h-12 w-auto object-contain sm:h-14"
+              />
             </Link>
             <p className="text-small text-text-muted max-w-sm leading-relaxed">
               {aboutText}
