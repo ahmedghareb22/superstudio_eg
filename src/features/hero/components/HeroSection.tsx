@@ -37,12 +37,17 @@ export async function HeroSection() {
   const hint = readHeroText("home.hero.hint", "hint");
 
   return (
-    <section data-hero data-state="loading" className="hero">
-      <h1 data-hero-wordmark className="hero-wordmark">
-        {HERO_CONFIG.wordmarkWide[0]}
-      </h1>
-      <LiquidHeroLoader />
-      <div className="hero-overlay">
+    <section id="hero" data-hero data-state="loading" className="hero">
+      <div
+        data-motion="hero-wordmark-stage"
+        className="pointer-events-none absolute inset-0 origin-center"
+      >
+        <h1 data-hero-wordmark className="hero-wordmark">
+          {HERO_CONFIG.wordmarkWide[0]}
+        </h1>
+        <LiquidHeroLoader />
+      </div>
+      <div data-motion="hero-overlay" className="hero-overlay">
         <div className="hero-top-start">
           <p className="text-small text-text font-medium">{tagline}</p>
           <SectionAnchorLink

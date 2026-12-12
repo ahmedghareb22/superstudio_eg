@@ -11,6 +11,7 @@ import { FloatingWhatsApp } from "@/components/shared/FloatingWhatsApp";
 import { LiquidCursor } from "@/components/shared/LiquidCursor";
 import { siteConfig } from "@/config/site";
 import "@/features/hero/hero.css";
+import { SmoothScrollProvider } from "@/features/motion/SmoothScrollProvider";
 import { routing, type AppLocale } from "@/lib/i18n/routing";
 import { buildMetadata } from "@/lib/seo/metadata";
 import "../globals.css";
@@ -91,13 +92,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <body className="bg-bg text-text flex min-h-dvh flex-col">
         <div aria-hidden="true" className="ink-grain" />
         <NextIntlClientProvider messages={messages}>
-          <SkipToContent />
-          <Header />
-          <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </div>
-          <Footer />
-          <FloatingWhatsApp />
+          <SmoothScrollProvider>
+            <SkipToContent />
+            <Header />
+            <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
+              {children}
+            </div>
+            <Footer />
+            <FloatingWhatsApp />
+          </SmoothScrollProvider>
         </NextIntlClientProvider>
         <LiquidCursor />
       </body>

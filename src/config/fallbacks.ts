@@ -229,7 +229,7 @@ export const FALLBACK_PACKAGES: readonly PackageRecord[] = [
   {
     id: "fallback-pkg-store",
     slug: "store",
-    type: "one_time",
+    type: "websites",
     name_ar: "المتاجر والمشاريع الخاصة",
     name_en: "Store & Custom Projects",
     tagline_ar: "حلول مفصلة للمتاجر الإلكترونية والأنظمة الخاصة",

@@ -1,7 +1,6 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import {
   OrderForm,
   type OrderFormLabels,
@@ -68,15 +67,35 @@ export function ContactCtaSection({
   );
 
   return (
-    <Section id="contact" spacing="lg" className="border-border bg-surface-1/40 border-t">
-      <Container>
+    <Section
+      id="contact"
+      spacing="lg"
+      className="border-border bg-surface-1/40 relative overflow-hidden border-t"
+    >
+      <div
+        data-motion="parallax"
+        data-parallax-speed="70"
+        aria-hidden="true"
+        className="bg-accent-violet/10 pointer-events-none absolute -start-24 -bottom-24 size-104 rounded-full blur-[130px]"
+      />
+      <Container className="relative">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
-          <ScrollReveal className="space-y-8 lg:col-span-5">
+          <div className="space-y-8 lg:col-span-5">
             <div className="space-y-4">
-              <p className="tech-label">{label}</p>
-              <h2 className="display-heading text-[length:var(--text-h1)]">{title}</h2>
+              <p data-motion="reveal-label" className="tech-label">
+                {label}
+              </p>
+              <h2
+                data-motion="cta-title"
+                className="display-heading text-[length:var(--text-h1)]"
+              >
+                {title}
+              </h2>
               {subtitle ? (
-                <p className="text-body text-text-muted max-w-xl leading-relaxed">
+                <p
+                  data-motion="reveal-subtitle"
+                  className="text-body text-text-muted max-w-xl leading-relaxed"
+                >
                   {subtitle}
                 </p>
               ) : null}
@@ -145,9 +164,9 @@ export function ContactCtaSection({
                 </ul>
               </div>
             ) : null}
-          </ScrollReveal>
+          </div>
 
-          <ScrollReveal delayIndex={1} className="lg:col-span-7">
+          <div className="lg:col-span-7">
             <OrderForm
               locale={locale}
               packages={packageOptions}
@@ -155,7 +174,7 @@ export function ContactCtaSection({
               thankYouMessage={thankYouMessage}
               labels={formLabels}
             />
-          </ScrollReveal>
+          </div>
         </div>
       </Container>
     </Section>

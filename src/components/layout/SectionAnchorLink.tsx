@@ -1,8 +1,8 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import type { MouseEvent, ReactNode } from "react";
-import { Link } from "@/lib/i18n/navigation";
+import { useSmoothScroll } from "@/features/motion/SmoothScrollProvider";
+import { Link, usePathname } from "@/lib/i18n/navigation";
 
 export interface SectionAnchorLinkProps {
   href: string;
@@ -24,7 +24,8 @@ export function SectionAnchorLink({
   onClick,
   children,
 }: SectionAnchorLinkProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const { scrollToTarget } = useSmoothScroll();
+  const pathname = usePathname();
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
@@ -36,6 +37,21 @@ export function SectionAnchorLink({
       event.shiftKey ||
       event.altKey
     ) {
+      return;
+    }
+
+    if (href === "/" && pathname === "/") {
+      event.preventDefault();
+
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`
+        );
+      }
+
+      scrollToTarget(0);
       return;
     }
 
@@ -59,10 +75,7 @@ export function SectionAnchorLink({
       );
     }
 
-    targetElement.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-      block: "start",
-    });
+    scrollToTarget(targetElement);
   };
 
   return (

@@ -17,10 +17,12 @@ import { pickLocalizedText } from "@/features/content/types";
 import { HeroSection } from "@/features/hero/components/HeroSection";
 import { ContactCtaSection } from "@/features/home/components/ContactCtaSection";
 import { FaqSection } from "@/features/home/components/FaqSection";
+import { MarqueeDivider } from "@/features/home/components/MarqueeDivider";
 import { PackagesSection } from "@/features/home/components/PackagesSection";
 import { ProcessSection } from "@/features/home/components/ProcessSection";
 import { ProjectsSection } from "@/features/home/components/ProjectsSection";
 import { ServicesSection } from "@/features/home/components/ServicesSection";
+import { HomeMotion } from "@/features/motion/HomeMotion";
 import { routing, type AppLocale } from "@/lib/i18n/routing";
 import {
   buildFaqJsonLd,
@@ -126,7 +128,7 @@ export default async function HomePage({ params, searchParams }: PageProps) {
   const faqJsonLd = buildFaqJsonLd(faqs, resolvedLocale);
 
   return (
-    <main>
+    <HomeMotion locale={resolvedLocale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd) }}
@@ -161,6 +163,7 @@ export default async function HomePage({ params, searchParams }: PageProps) {
         labels={{
           tabsAria: tHome("packages.tabsAria"),
           tabOneTime: tHome("packages.tabOneTime"),
+          tabWebsites: tHome("packages.tabWebsites"),
           tabMonthly: tHome("packages.tabMonthly"),
           tabSingle: tHome("packages.tabSingle"),
           startingFrom: tHome("packages.startingFrom"),
@@ -176,6 +179,11 @@ export default async function HomePage({ params, searchParams }: PageProps) {
         title={getContentText("home.process.title")}
         subtitle={getContentText("home.process.subtitle")}
         steps={processSteps}
+      />
+
+      <MarqueeDivider
+        locale={resolvedLocale}
+        wordsText={getContentText("home.marquee.words")}
       />
 
       <ProjectsSection
@@ -248,6 +256,6 @@ export default async function HomePage({ params, searchParams }: PageProps) {
           },
         }}
       />
-    </main>
+    </HomeMotion>
   );
 }

@@ -8,7 +8,6 @@ import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { buttonVariants } from "@/components/ui/button";
 import { homeAnchorNavItems } from "@/config/navigation";
 import { getSiteSettings } from "@/features/content/queries";
-import { Link } from "@/lib/i18n/navigation";
 
 const BRAND_LOGO_SRC = "/assets/aistudio/super_studio_transparent_cropped_5e437fc2.png";
 
@@ -27,11 +26,15 @@ export async function Header() {
   }));
 
   return (
-    <header className="border-border bg-bg/85 sticky top-0 z-(--z-sticky) h-(--header-height) w-full border-b backdrop-blur-md">
+    <header
+      data-site-header
+      data-scrolled="false"
+      data-hidden="false"
+      className="sticky top-0 z-(--z-sticky) h-(--header-height) w-full border-b"
+    >
       <Container className="flex h-full items-center justify-between gap-4 lg:gap-8">
-        <Link
+        <SectionAnchorLink
           href="/"
-          prefetch={false}
           className="focus-visible:ring-accent-blue inline-flex shrink-0 items-center rounded-(--radius-sm) focus-visible:ring-2 focus-visible:outline-none"
         >
           <Image
@@ -42,7 +45,7 @@ export async function Header() {
             priority
             className="h-10 w-auto object-contain sm:h-11"
           />
-        </Link>
+        </SectionAnchorLink>
 
         <nav
           aria-label={brandName}

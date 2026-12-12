@@ -46,6 +46,13 @@ export async function savePackageAction(input: PackageInput): Promise<AdminActio
 
   if (error || !data) {
     console.error("Failed to save package", { code: error?.code });
+    if (error?.code === "23514") {
+      return {
+        ok: false,
+        message:
+          "تعذر حفظ النوع الجديد قبل تشغيل ملف التحديث 0006_websites_package_type.sql في Supabase.",
+      };
+    }
     return { ok: false, message: "تعذر حفظ الباقة. تأكد من عدم تكرار الـ Slug." };
   }
 

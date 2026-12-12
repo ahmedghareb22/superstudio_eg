@@ -15,10 +15,19 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div className={cn("max-w-3xl space-y-4", className)}>
-      <p className="tech-label">{label}</p>
-      <h2 className="display-heading text-[length:var(--text-h2)]">{title}</h2>
+      <p data-motion="reveal-label" className="tech-label">
+        {label}
+      </p>
+      <h2
+        data-motion="reveal-title"
+        className="display-heading text-[length:var(--text-h2)]"
+      >
+        {title}
+      </h2>
       {description ? (
-        <p className="text-body text-text-muted max-w-2xl">{description}</p>
+        <p data-motion="reveal-subtitle" className="text-body text-text-muted max-w-2xl">
+          {description}
+        </p>
       ) : null}
     </div>
   );

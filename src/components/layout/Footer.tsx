@@ -5,7 +5,6 @@ import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { footerNavItems } from "@/config/navigation";
 import { getSiteContent, getSiteSettings } from "@/features/content/queries";
 import { pickLocalizedText } from "@/features/content/types";
-import { Link } from "@/lib/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n/routing";
 import { sanitizeHttpUrl } from "@/lib/security/sanitize";
 
@@ -52,9 +51,8 @@ export async function Footer() {
       <Container>
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3 lg:col-span-1">
-            <Link
+            <SectionAnchorLink
               href="/"
-              prefetch={false}
               className="focus-visible:ring-accent-blue inline-flex items-center rounded-(--radius-sm) focus-visible:ring-2 focus-visible:outline-none"
             >
               <Image
@@ -64,7 +62,7 @@ export async function Footer() {
                 height={696}
                 className="h-12 w-auto object-contain sm:h-14"
               />
-            </Link>
+            </SectionAnchorLink>
             <p className="text-small text-text-muted max-w-sm leading-relaxed">
               {aboutText}
             </p>
@@ -151,6 +149,20 @@ export async function Footer() {
 
         <div className="border-border text-small text-text-faint mt-12 border-t pt-6">
           <p>{tFooter("copyright", { year: currentYear, brand: brandName })}</p>
+        </div>
+
+        <div
+          data-motion="footer-wordmark-wrap"
+          aria-hidden="true"
+          className="mt-10 overflow-hidden pt-2"
+        >
+          <p
+            data-motion="footer-wordmark"
+            dir="ltr"
+            className="font-display text-text/12 text-center text-[clamp(2.5rem,11.5vw,10.5rem)] leading-[0.84] font-black tracking-[-0.045em] whitespace-nowrap uppercase select-none"
+          >
+            SUPER STUDIO
+          </p>
         </div>
       </Container>
     </footer>

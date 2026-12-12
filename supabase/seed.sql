@@ -101,7 +101,7 @@ VALUES
   )
 ON CONFLICT (slug) DO NOTHING;
 
--- 4. Packages (4 one_time, 1 monthly, 2 single)
+-- 4. Packages (3 one_time, 1 websites, 1 monthly, 2 single)
 INSERT INTO public.packages (
   slug, type, name_ar, name_en, tagline_ar, tagline_en,
   price, original_price, is_starting_from, currency,
@@ -207,7 +207,7 @@ VALUES
   ),
   (
     'store',
-    'one_time',
+    'websites',
     'المتاجر والمشاريع الخاصة',
     'Store & Custom Projects',
     'حلول مفصلة للمتاجر الإلكترونية والأنظمة الخاصة',

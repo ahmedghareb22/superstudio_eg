@@ -50,7 +50,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
         const panelId = `faq-panel-${item.id}`;
 
         return (
-          <div key={item.id}>
+          <div key={item.id} data-motion="faq-item">
             <h3>
               <button
                 ref={(el) => {

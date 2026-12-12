@@ -1,6 +1,6 @@
 // TODO: Replace with generated types via `supabase gen types typescript` once connected.
 
-export type PackageType = "one_time" | "monthly" | "single";
+export type PackageType = "one_time" | "monthly" | "single" | "websites";
 export type ContactMethod = "whatsapp" | "call" | "email";
 export type LeadStatus = "new" | "contacted" | "won" | "lost";
 export type AdminRole = "admin" | "super_admin";

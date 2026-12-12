@@ -1,6 +1,5 @@
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { pickLocalizedText, type FaqRecord } from "@/features/content/types";
 import { FaqAccordion } from "@/features/home/components/FaqAccordion";
@@ -25,13 +24,13 @@ export function FaqSection({ locale, label, title, subtitle, faqs }: FaqSectionP
     <Section id="faq" spacing="lg">
       <Container>
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-          <ScrollReveal className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <SectionHeading label={label} title={title} description={subtitle} />
-          </ScrollReveal>
+          </div>
 
-          <ScrollReveal delayIndex={1} className="lg:col-span-7">
+          <div className="lg:col-span-7">
             <FaqAccordion items={items} />
-          </ScrollReveal>
+          </div>
         </div>
       </Container>
     </Section>

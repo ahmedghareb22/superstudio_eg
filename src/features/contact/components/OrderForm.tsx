@@ -267,7 +267,7 @@ export function OrderForm({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div data-motion="form-field" className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={`${baseId}-name`}>{labels.nameLabel}</Label>
           <Input
@@ -310,7 +310,7 @@ export function OrderForm({
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div data-motion="form-field" className="space-y-2">
         <span className="text-small text-text block font-medium">
           {labels.contactMethodLabel}
         </span>
@@ -344,7 +344,7 @@ export function OrderForm({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div data-motion="form-field" className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={`${baseId}-email`}>
             {labels.emailLabel}{" "}
@@ -387,7 +387,7 @@ export function OrderForm({
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div data-motion="form-field" className="space-y-2">
         <Label htmlFor={`${baseId}-package`}>{labels.packageLabel}</Label>
         <Select
           id={`${baseId}-package`}
@@ -411,7 +411,7 @@ export function OrderForm({
         ) : null}
       </div>
 
-      <div className="space-y-2">
+      <div data-motion="form-field" className="space-y-2">
         <Label htmlFor={`${baseId}-message`}>{labels.messageLabel}</Label>
         <Textarea
           id={`${baseId}-message`}
@@ -440,12 +440,23 @@ export function OrderForm({
         </div>
       ) : null}
 
-      <Button type="submit" size="lg" disabled={isPending} className="w-full">
-        <span>{isPending ? labels.submitting : labels.submit}</span>
-        <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-      </Button>
+      <div data-motion="form-field">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isPending}
+          data-motion="magnetic"
+          className="w-full"
+        >
+          <span>{isPending ? labels.submitting : labels.submit}</span>
+          <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+        </Button>
+      </div>
 
-      <p className="text-text-muted text-center text-xs leading-relaxed">
+      <p
+        data-motion="form-field"
+        className="text-text-muted text-center text-xs leading-relaxed"
+      >
         {labels.privacyNotice}
       </p>
     </form>

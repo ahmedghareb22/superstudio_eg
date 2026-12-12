@@ -1,6 +1,5 @@
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import type { PackageRecord } from "@/features/content/types";
 import {
@@ -30,16 +29,17 @@ export function PackagesSection({
     <Section
       id="packages"
       spacing="lg"
-      className="border-border bg-surface-1/40 border-y"
+      className="border-border bg-surface-1/40 relative overflow-hidden border-y"
     >
-      <Container>
-        <ScrollReveal>
-          <SectionHeading label={label} title={title} description={subtitle} />
-        </ScrollReveal>
-
-        <ScrollReveal delayIndex={1}>
-          <PackagesTabs locale={locale} packages={packages} labels={labels} />
-        </ScrollReveal>
+      <div
+        data-motion="parallax"
+        data-parallax-speed="90"
+        aria-hidden="true"
+        className="bg-accent-magenta/8 pointer-events-none absolute -start-28 top-1/3 size-112 rounded-full blur-[130px]"
+      />
+      <Container className="relative">
+        <SectionHeading label={label} title={title} description={subtitle} />
+        <PackagesTabs locale={locale} packages={packages} labels={labels} />
       </Container>
     </Section>
   );

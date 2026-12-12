@@ -28,6 +28,7 @@ import type { PackageType } from "@/types/database";
 
 const PACKAGE_GROUPS: Array<{ type: PackageType; label: string }> = [
   { type: "one_time", label: "الباقات الأساسية (مرة واحدة)" },
+  { type: "websites", label: "مواقع إلكترونية ومتاجر" },
   { type: "monthly", label: "الباقات الشهرية" },
   { type: "single", label: "الخدمات المنفردة" },
 ];
@@ -265,6 +266,7 @@ export function PackagesManager({
                   }
                 >
                   <option value="one_time">مرة واحدة</option>
+                  <option value="websites">مواقع إلكترونية</option>
                   <option value="monthly">اشتراك شهري</option>
                   <option value="single">خدمة منفردة</option>
                 </Select>

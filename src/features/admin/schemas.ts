@@ -32,7 +32,7 @@ const cleanStringList = z
 export const packageInputSchema = z.object({
   id: z.uuid().optional(),
   slug: z.string().trim().min(2).max(80).regex(SLUG_REGEX, "Slug غير صالح"),
-  type: z.enum(["one_time", "monthly", "single"]),
+  type: z.enum(["one_time", "monthly", "single", "websites"]),
   name_ar: z.string().trim().min(1).max(120),
   name_en: z.string().trim().min(1).max(120),
   tagline_ar: z.string().trim().max(240).default(""),

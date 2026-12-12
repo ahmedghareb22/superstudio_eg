@@ -88,6 +88,13 @@ export const CONTENT_KEYS: readonly ContentKeyDefinition[] = [
     multiline: true,
   },
   {
+    key: "home.marquee.words",
+    labelAr: "شريط الكلمات المتحرك",
+    labelEn: "Marquee divider words",
+    defaultAr: "هوية بصرية · محتوى إبداعي · مواقع سريعة · فيديوهات إعلانية · حضور رقمي",
+    defaultEn: "BRANDING · CONTENT · WEBSITES · MOTION · DIGITAL LAUNCHES",
+  },
+  {
     key: "home.work.title",
     labelAr: "عنوان قسم الأعمال",
     labelEn: "Projects section title",

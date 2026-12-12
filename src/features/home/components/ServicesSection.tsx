@@ -1,6 +1,5 @@
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ServiceIcon } from "@/components/shared/ServiceIcon";
 import { pickLocalizedText, type ServiceRecord } from "@/features/content/types";
@@ -22,11 +21,15 @@ export function ServicesSection({
   services,
 }: ServicesSectionProps) {
   return (
-    <Section id="services" spacing="lg">
-      <Container>
-        <ScrollReveal>
-          <SectionHeading label={label} title={title} description={subtitle} />
-        </ScrollReveal>
+    <Section id="services" spacing="lg" className="relative overflow-hidden">
+      <div
+        data-motion="parallax"
+        data-parallax-speed="-75"
+        aria-hidden="true"
+        className="bg-accent-blue/10 pointer-events-none absolute -end-24 -top-24 size-96 rounded-full blur-[120px]"
+      />
+      <Container className="relative">
+        <SectionHeading label={label} title={title} description={subtitle} />
 
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           {services.map((service, index) => {
@@ -43,12 +46,11 @@ export function ServicesSection({
             );
 
             return (
-              <ScrollReveal
-                key={service.id}
-                delayIndex={Math.min(index + 1, 6)}
-                className="h-full"
-              >
-                <article className="card-liquid flex h-full flex-col justify-between gap-8 p-7 sm:p-9">
+              <div key={service.id} data-motion="service-card" className="h-full">
+                <article
+                  data-motion="service-card-exit"
+                  className="card-liquid flex h-full flex-col justify-between gap-8 p-7 sm:p-9"
+                >
                   <div className="flex items-center justify-between gap-4">
                     <span
                       aria-hidden="true"
@@ -70,7 +72,7 @@ export function ServicesSection({
                     ) : null}
                   </div>
                 </article>
-              </ScrollReveal>
+              </div>
             );
           })}
         </div>

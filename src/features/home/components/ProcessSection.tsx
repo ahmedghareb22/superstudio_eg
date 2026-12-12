@@ -1,6 +1,5 @@
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { pickLocalizedText, type ProcessStepRecord } from "@/features/content/types";
 import type { AppLocale } from "@/lib/i18n/routing";
@@ -21,17 +20,20 @@ export function ProcessSection({
   steps,
 }: ProcessSectionProps) {
   return (
-    <Section id="process" spacing="lg">
-      <Container>
-        <ScrollReveal>
-          <SectionHeading label={label} title={title} description={subtitle} />
-        </ScrollReveal>
+    <Section id="process" spacing="lg" className="relative overflow-hidden">
+      <Container className="relative">
+        <SectionHeading label={label} title={title} description={subtitle} />
 
-        <div className="relative mt-14">
+        <div data-motion="process-section" className="relative mt-14">
           <div
             aria-hidden="true"
-            className="bg-border absolute inset-x-12 top-8 hidden h-px lg:block"
-          />
+            className="bg-border absolute inset-x-12 top-8 hidden h-px overflow-hidden lg:block"
+          >
+            <span
+              data-motion="process-line-horizontal"
+              className="bg-gradient-liquid block h-full w-full origin-left scale-x-0 rtl:origin-right"
+            />
+          </div>
 
           <ol className="relative grid gap-8 lg:grid-cols-4 lg:gap-6">
             {steps.map((step, index) => {
@@ -45,33 +47,44 @@ export function ProcessSection({
               const isLast = index === steps.length - 1;
 
               return (
-                <ScrollReveal
+                <li
                   key={step.id}
-                  delayIndex={Math.min(index + 1, 6)}
-                  className="relative"
+                  data-motion="process-step"
+                  className="relative flex gap-5 lg:flex-col lg:gap-6"
                 >
-                  <li className="relative flex gap-5 lg:flex-col lg:gap-6">
-                    {!isLast ? (
+                  {!isLast ? (
+                    <span
+                      aria-hidden="true"
+                      className="bg-border absolute start-7 top-16 bottom-[-2rem] w-px overflow-hidden lg:hidden"
+                    >
                       <span
-                        aria-hidden="true"
-                        className="bg-border absolute start-7 top-16 bottom-[-2rem] w-px lg:hidden"
+                        data-motion="process-line-vertical"
+                        className="bg-gradient-liquid block h-full w-full origin-top scale-y-0"
                       />
-                    ) : null}
+                    </span>
+                  ) : null}
 
-                    <div className="border-border-strong bg-surface-1 text-text relative z-10 flex size-14 shrink-0 items-center justify-center rounded-(--radius-md) border text-lg font-black tabular-nums lg:size-16 lg:text-xl">
+                  <div
+                    data-motion="process-step-num"
+                    className="border-border-strong bg-surface-1 relative z-10 flex size-14 shrink-0 items-center justify-center rounded-(--radius-md) border text-lg font-black tabular-nums transition-[border-color,box-shadow] duration-300 lg:size-16 lg:text-xl"
+                  >
+                    <span data-motion="process-step-num-text" className="text-text">
                       {stepNumber}
-                    </div>
+                    </span>
+                  </div>
 
-                    <div className="space-y-2 pb-2 lg:pb-0">
-                      <h3 className="text-h4 text-text font-bold">{stepTitle}</h3>
-                      {stepDesc ? (
-                        <p className="text-small text-text-muted leading-relaxed">
-                          {stepDesc}
-                        </p>
-                      ) : null}
-                    </div>
-                  </li>
-                </ScrollReveal>
+                  <div
+                    data-motion="process-step-content"
+                    className="space-y-2 pb-2 lg:pb-0"
+                  >
+                    <h3 className="text-h4 text-text font-bold">{stepTitle}</h3>
+                    {stepDesc ? (
+                      <p className="text-small text-text-muted leading-relaxed">
+                        {stepDesc}
+                      </p>
+                    ) : null}
+                  </div>
+                </li>
               );
             })}
           </ol>
