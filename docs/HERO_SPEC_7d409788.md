@@ -36,22 +36,24 @@ Add to `src/styles/tokens.css` (create the variables if missing, do not rename e
 
 ```css
 :root {
-  --hero-bg: #f1f1ee;        /* off-white page */
-  --hero-ink: #0a0a0a;       /* wordmark black */
-  --hero-liquid-1: #ff1f8e;  /* hot magenta */
-  --hero-liquid-2: #ff6a00;  /* orange */
-  --hero-liquid-3: #1b2bff;  /* electric blue */
-  --hero-liquid-4: #120a2e;  /* deep violet-black (the dark swirls) */
+  --hero-bg: #f1f1ee; /* off-white page */
+  --hero-ink: #0a0a0a; /* wordmark black */
+  --hero-liquid-1: #ff1f8e; /* hot magenta */
+  --hero-liquid-2: #ff6a00; /* orange */
+  --hero-liquid-3: #1b2bff; /* electric blue */
+  --hero-liquid-4: #120a2e; /* deep violet-black (the dark swirls) */
   --header-height: 72px;
 }
-[data-theme="dark"], .dark {
+[data-theme="dark"],
+.dark {
   --hero-bg: #0b0b0c;
   --hero-ink: #f4f4f1;
-  --hero-liquid-4: #3a1f8f;  /* lighter so dark swirls are visible on dark */
+  --hero-liquid-4: #3a1f8f; /* lighter so dark swirls are visible on dark */
 }
 ```
 
 Rules:
+
 - **Hex values only** for the six `--hero-*` color variables (the WebGL code parses hex).
 - Site-wide: white and black are the main colors. Use the four liquid colors as **accents only** (button hover, badges, small highlights, focus ring accents). Never as large flat backgrounds.
 - Map them into the Tailwind v4 theme as `accent-magenta`, `accent-orange`, `accent-blue`, `accent-violet`.
@@ -65,7 +67,11 @@ Rules:
 Font: the wordmark needs a **very heavy Latin grotesque**. Use `Inter` from `next/font/google` as the display font:
 
 ```ts
-const display = Inter({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const display = Inter({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
 ```
 
 (The variable font includes weight 900.) Apply `font-family: var(--font-display); font-weight: 900;` on the hero wordmark.
@@ -99,16 +105,16 @@ Use the hero in `src/app/[locale]/page.tsx` as the first section. Keep every fil
 
 ```ts
 export const HERO_CONFIG = {
-  wordmarkWide: ["SUPER STUDIO"],          // used when width/height >= 0.95
-  wordmarkTall: ["SUPER", "STUDIO"],       // used on portrait screens
-  chainLength: 8,                          // number of circles in the worm
-  dropCount: 10,                           // floating droplets
+  wordmarkWide: ["SUPER STUDIO"], // used when width/height >= 0.95
+  wordmarkTall: ["SUPER", "STUDIO"], // used on portrait screens
+  chainLength: 8, // number of circles in the worm
+  dropCount: 10, // floating droplets
   radii: [0.09, 0.088, 0.082, 0.074, 0.064, 0.052, 0.04, 0.028], // head -> tail, in screen-height units
-  chainDelay: 0.085,                       // seconds between each circle (bigger = longer worm)
-  historySeconds: 0.9,                     // must be > chainLength * chainDelay
-  headStiffness: 26,                       // higher = snappier
-  headDamping: 8.5,                        // lower = more wobble
-  idleSecondsBeforeAuto: 1.6,              // pointer idle time before the blob drifts on its own
+  chainDelay: 0.085, // seconds between each circle (bigger = longer worm)
+  historySeconds: 0.9, // must be > chainLength * chainDelay
+  headStiffness: 26, // higher = snappier
+  headDamping: 8.5, // lower = more wobble
+  idleSecondsBeforeAuto: 1.6, // pointer idle time before the blob drifts on its own
   maxStep: 1 / 120,
 } as const;
 ```
@@ -120,12 +126,26 @@ Units: the whole simulation uses **aspect-corrected screen space**: `x` goes fro
 ```ts
 import { HERO_CONFIG as C } from "../../config";
 
-export interface Vec { x: number; y: number }
-interface Sample { t: number; x: number; y: number }
+export interface Vec {
+  x: number;
+  y: number;
+}
+interface Sample {
+  t: number;
+  x: number;
+  y: number;
+}
 interface Drop {
-  x: number; y: number; vx: number; vy: number;
-  k: number; c: number; r: number;
-  orbitR: number; orbitSpeed: number; phase: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  k: number;
+  c: number;
+  r: number;
+  orbitR: number;
+  orbitSpeed: number;
+  phase: number;
 }
 export interface LiquidState {
   time: number;
@@ -135,21 +155,38 @@ export interface LiquidState {
   drops: Drop[];
 }
 
-export function createState(aspect: number, rand: () => number = Math.random): LiquidState {
+export function createState(
+  aspect: number,
+  rand: () => number = Math.random
+): LiquidState {
   const head = { x: aspect * 0.62, y: -0.22 }; // starts below the screen and rises in
   const drops: Drop[] = Array.from({ length: C.dropCount }, () => ({
-    x: head.x + (rand() - 0.5) * aspect, y: rand(),
-    vx: 0, vy: 0,
-    k: 3 + rand() * 9, c: 1.6 + rand() * 2.4,
+    x: head.x + (rand() - 0.5) * aspect,
+    y: rand(),
+    vx: 0,
+    vy: 0,
+    k: 3 + rand() * 9,
+    c: 1.6 + rand() * 2.4,
     r: 0.006 + rand() * 0.011,
-    orbitR: 0.14 + rand() * 0.5, orbitSpeed: (rand() - 0.5) * 0.9, phase: rand() * Math.PI * 2,
+    orbitR: 0.14 + rand() * 0.5,
+    orbitSpeed: (rand() - 0.5) * 0.9,
+    phase: rand() * Math.PI * 2,
   }));
-  return { time: 0, head, vel: { x: 0, y: 0 }, history: [{ t: 0, x: head.x, y: head.y }], drops };
+  return {
+    time: 0,
+    head,
+    vel: { x: 0, y: 0 },
+    history: [{ t: 0, x: head.x, y: head.y }],
+    drops,
+  };
 }
 
 /** Smooth drift used when the pointer is idle or not available (touch, keyboard users). */
 export function autoTarget(t: number, aspect: number): Vec {
-  return { x: aspect * (0.5 + 0.4 * Math.sin(t * 0.8)), y: 0.5 + 0.26 * Math.sin(t * 1.15 + 1.3) };
+  return {
+    x: aspect * (0.5 + 0.4 * Math.sin(t * 0.8)),
+    y: 0.5 + 0.26 * Math.sin(t * 1.15 + 1.3),
+  };
 }
 
 export function step(s: LiquidState, dtRaw: number, target: Vec): void {
@@ -191,7 +228,12 @@ function sampleAt(hist: Sample[], t: number): Vec {
 }
 
 /** Fills the two Float32Arrays that go straight into the shader uniforms. */
-export function pack(s: LiquidState, scale: number, blobs: Float32Array, drops: Float32Array): void {
+export function pack(
+  s: LiquidState,
+  scale: number,
+  blobs: Float32Array,
+  drops: Float32Array
+): void {
   const speed = Math.hypot(s.vel.x, s.vel.y);
   const swell = 1 + Math.min(speed * 0.04, 0.2); // blob gets slightly fatter when fast
   for (let i = 0; i < C.chainLength; i++) {
@@ -320,7 +362,11 @@ How it works: for every pixel we compute a **distance field** (how far the pixel
 ```ts
 /** Draws the wordmark (alpha only) so the shader can read it. Auto-fits width and height. */
 export function drawWordmark(
-  target: HTMLCanvasElement, w: number, h: number, lines: readonly string[], family: string,
+  target: HTMLCanvasElement,
+  w: number,
+  h: number,
+  lines: readonly string[],
+  family: string
 ): void {
   target.width = w;
   target.height = h;
@@ -331,10 +377,15 @@ export function drawWordmark(
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
-  const PROBE = 100, CAP = 0.727, PITCH = 0.86, SPACING = -0.02; // Inter cap-height, line pitch, tracking (em)
+  const PROBE = 100,
+    CAP = 0.727,
+    PITCH = 0.86,
+    SPACING = -0.02; // Inter cap-height, line pitch, tracking (em)
   const setFont = (size: number) => {
     ctx.font = `900 ${size}px ${family}`;
-    if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${SPACING * size}px`;
+    if ("letterSpacing" in ctx)
+      (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+        `${SPACING * size}px`;
   };
   setFont(PROBE);
   const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
@@ -345,7 +396,9 @@ export function drawWordmark(
 
   const block = (lines.length - 1) * size * PITCH + size * CAP;
   const top = h * 0.5 - block / 2 + h * 0.02;
-  lines.forEach((line, i) => ctx.fillText(line, w / 2, top + size * CAP + i * size * PITCH));
+  lines.forEach((line, i) =>
+    ctx.fillText(line, w / 2, top + size * CAP + i * size * PITCH)
+  );
 }
 ```
 
@@ -359,26 +412,48 @@ Write this file with exactly these responsibilities (code below is the full inte
 
 ```ts
 import { HERO_CONFIG as C } from "../../config";
-import { autoTarget, createState, pack, step, type LiquidState, type Vec } from "./physics";
+import {
+  autoTarget,
+  createState,
+  pack,
+  step,
+  type LiquidState,
+  type Vec,
+} from "./physics";
 import { FRAG, VERT } from "./shader";
 import { drawWordmark } from "./text-texture";
 
 export interface LiquidRendererOptions {
   canvas: HTMLCanvasElement;
-  host: HTMLElement;                       // the hero <section>; receives pointer events
-  fontFamily: string;                      // computed font-family of the h1 wordmark
+  host: HTMLElement; // the hero <section>; receives pointer events
+  fontFamily: string; // computed font-family of the h1 wordmark
   reducedMotion: boolean;
   onContextLost: () => void;
 }
-export interface LiquidRenderer { refreshColors(): void; destroy(): void }
+export interface LiquidRenderer {
+  refreshColors(): void;
+  destroy(): void;
+}
 
 const hexToRgb = (hex: string): [number, number, number] => {
   const h = hex.trim().replace("#", "");
-  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  const n = parseInt(
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h,
+    16
+  );
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
 
-function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader | null {
+function compile(
+  gl: WebGL2RenderingContext,
+  type: number,
+  src: string
+): WebGLShader | null {
   const s = gl.createShader(type);
   if (!s) return null;
   gl.shaderSource(s, src);
@@ -393,7 +468,11 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLSh
 
 export function createLiquidRenderer(o: LiquidRendererOptions): LiquidRenderer | null {
   const { canvas, host } = o;
-  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+  const gl = canvas.getContext("webgl2", {
+    antialias: false,
+    alpha: false,
+    powerPreference: "high-performance",
+  });
   if (!gl) return null;
 
   const vs = compile(gl, gl.VERTEX_SHADER, VERT);
@@ -409,13 +488,20 @@ export function createLiquidRenderer(o: LiquidRendererOptions): LiquidRenderer |
   // full-screen triangle
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW
+  );
   const posLoc = gl.getAttribLocation(program, "position");
   gl.enableVertexAttribArray(posLoc);
   gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
   const U = (n: string) => gl.getUniformLocation(program, n);
-  const uRes = U("uRes"), uTime = U("uTime"), uBlobs = U("uBlobs"), uDrops = U("uDrops");
+  const uRes = U("uRes"),
+    uTime = U("uTime"),
+    uBlobs = U("uBlobs"),
+    uDrops = U("uDrops");
 
   const tex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
@@ -435,15 +521,23 @@ export function createLiquidRenderer(o: LiquidRendererOptions): LiquidRenderer |
   let state: LiquidState | null = null;
   let pointer: Vec | null = null;
   let lastMove = -1e9;
-  let raf = 0, running = false, visible = true, last = 0;
-  let frames = 0, acc = 0;
+  let raf = 0,
+    running = false,
+    visible = true,
+    last = 0;
+  let frames = 0,
+    acc = 0;
 
   const refreshColors = () => {
     const cs = getComputedStyle(host);
-    const set = (u: string, v: string) => gl.uniform3fv(U(u), hexToRgb(cs.getPropertyValue(v)));
-    set("uBg", "--hero-bg"); set("uInk", "--hero-ink");
-    set("uC1", "--hero-liquid-1"); set("uC2", "--hero-liquid-2");
-    set("uC3", "--hero-liquid-3"); set("uC4", "--hero-liquid-4");
+    const set = (u: string, v: string) =>
+      gl.uniform3fv(U(u), hexToRgb(cs.getPropertyValue(v)));
+    set("uBg", "--hero-bg");
+    set("uInk", "--hero-ink");
+    set("uC1", "--hero-liquid-1");
+    set("uC2", "--hero-liquid-2");
+    set("uC3", "--hero-liquid-3");
+    set("uC4", "--hero-liquid-4");
     if (o.reducedMotion) renderStatic();
   };
 
@@ -492,10 +586,15 @@ export function createLiquidRenderer(o: LiquidRendererOptions): LiquidRenderer |
     step(state, dt, target);
     draw();
     // adaptive quality: if the device is slow, lower the render resolution a bit
-    acc += dt; frames++;
+    acc += dt;
+    frames++;
     if (frames === 60) {
-      if (acc / frames > 0.026 && renderScale > 0.55) { renderScale -= 0.15; resize(); }
-      frames = 0; acc = 0;
+      if (acc / frames > 0.026 && renderScale > 0.55) {
+        renderScale -= 0.15;
+        resize();
+      }
+      frames = 0;
+      acc = 0;
     }
   };
 
@@ -505,25 +604,47 @@ export function createLiquidRenderer(o: LiquidRendererOptions): LiquidRenderer |
     last = performance.now();
     raf = requestAnimationFrame(frame);
   };
-  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  const stop = () => {
+    running = false;
+    cancelAnimationFrame(raf);
+  };
 
   const ac = new AbortController();
   const { signal } = ac;
   const toSpace = (e: PointerEvent): Vec => {
     const r = host.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * aspect, y: 1 - (e.clientY - r.top) / r.height };
+    return {
+      x: ((e.clientX - r.left) / r.width) * aspect,
+      y: 1 - (e.clientY - r.top) / r.height,
+    };
   };
   if (!o.reducedMotion) {
-    const onMove = (e: PointerEvent) => { pointer = toSpace(e); lastMove = performance.now(); };
+    const onMove = (e: PointerEvent) => {
+      pointer = toSpace(e);
+      lastMove = performance.now();
+    };
     host.addEventListener("pointermove", onMove, { passive: true, signal });
     host.addEventListener("pointerdown", onMove, { passive: true, signal });
   }
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); stop(); o.onContextLost(); }, { signal });
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()), { signal });
+  canvas.addEventListener(
+    "webglcontextlost",
+    (e) => {
+      e.preventDefault();
+      stop();
+      o.onContextLost();
+    },
+    { signal }
+  );
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop() : start()),
+    { signal }
+  );
 
   const io = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
-    if (visible) start(); else stop();
+    if (visible) start();
+    else stop();
   });
   io.observe(host);
   const ro = new ResizeObserver(() => resize());
@@ -531,13 +652,19 @@ export function createLiquidRenderer(o: LiquidRendererOptions): LiquidRenderer |
 
   refreshColors();
   resize();
-  if (o.reducedMotion) renderStatic(); else start();
+  if (o.reducedMotion) renderStatic();
+  else start();
 
   return {
     refreshColors,
     destroy() {
-      stop(); ac.abort(); io.disconnect(); ro.disconnect();
-      gl.deleteTexture(tex); gl.deleteBuffer(buffer); gl.deleteProgram(program);
+      stop();
+      ac.abort();
+      io.disconnect();
+      ro.disconnect();
+      gl.deleteTexture(tex);
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
@@ -556,13 +683,14 @@ import dynamic from "next/dynamic";
 
 export const LiquidHeroLoader = dynamic(
   () => import("./LiquidHeroCanvas").then((m) => m.LiquidHeroCanvas),
-  { ssr: false },
+  { ssr: false }
 );
 ```
 
 ### `LiquidHeroCanvas.tsx` (client)
 
 Behavior:
+
 1. Render `<canvas aria-hidden="true" className="hero-canvas" />` only.
 2. In `useEffect`:
    - Find the host: `canvas.closest("[data-hero]")`. Find the wordmark: `host.querySelector("[data-hero-wordmark]")`.
@@ -579,12 +707,18 @@ Behavior:
 
 ```tsx
 <section data-hero data-state="loading" className="hero">
-  <h1 data-hero-wordmark className="hero-wordmark">{HERO_CONFIG.wordmarkWide[0]}</h1>
+  <h1 data-hero-wordmark className="hero-wordmark">
+    {HERO_CONFIG.wordmarkWide[0]}
+  </h1>
   <LiquidHeroLoader />
-  <div className="hero-overlay">   {/* pointer-events: none, except the CTA */}
+  <div className="hero-overlay">
+    {" "}
+    {/* pointer-events: none, except the CTA */}
     <div className="hero-top-start">
       <p>{t("tagline")}</p>
-      <Button asChild><Link href="/contact">{t("cta")}</Link></Button>
+      <Button asChild>
+        <Link href="/contact">{t("cta")}</Link>
+      </Button>
     </div>
     <div className="hero-bottom-start">{t("browse")}</div>
     <div className="hero-bottom-end">{t("hint")}</div>
@@ -593,6 +727,7 @@ Behavior:
 ```
 
 Rules:
+
 - The `<h1>` is the real, accessible, SEO heading. In the `loading` and `fallback` states it is **visible CSS text**. In the `ready` state it fades out (`opacity: 0`) because the canvas draws the same word. Do not use `display: none` (it must stay readable by screen readers and search engines).
 - Do **not** duplicate the header navigation inside the hero. The global Header already exists.
 - Use logical properties only (`start`, `end`, `ms-`, `pe-`...). The wordmark is Latin and stays LTR even on the Arabic page. Everything else mirrors in RTL.
@@ -609,21 +744,28 @@ Rules:
   min-height: calc(100svh - var(--header-height));
   background: var(--hero-bg);
   color: var(--hero-ink);
-  touch-action: pan-y;               /* vertical page scroll still works on touch */
+  touch-action: pan-y; /* vertical page scroll still works on touch */
 }
 .hero-canvas {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   opacity: 0;
   transition: opacity 400ms ease;
 }
-.hero[data-state="ready"] .hero-canvas { opacity: 1; }
+.hero[data-state="ready"] .hero-canvas {
+  opacity: 1;
+}
 
 .hero-wordmark {
-  position: absolute; inset: 0;
-  display: grid; place-items: center;
-  margin: 0; text-align: center;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  text-align: center;
   font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 900;
   letter-spacing: -0.02em;
@@ -632,13 +774,42 @@ Rules:
   direction: ltr;
   transition: opacity 400ms ease;
 }
-.hero[data-state="ready"] .hero-wordmark { opacity: 0; }
+.hero[data-state="ready"] .hero-wordmark {
+  opacity: 0;
+}
 
-.hero-overlay { position: absolute; inset: 0; pointer-events: none; padding: clamp(1rem, 3vw, 2.5rem); }
-.hero-overlay a, .hero-overlay button { pointer-events: auto; }
-.hero-overlay > * { animation: hero-fade 800ms 300ms both ease-out; }
-@keyframes hero-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hero-overlay > * { animation: none; } .hero-canvas, .hero-wordmark { transition: none; } }
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+.hero-overlay a,
+.hero-overlay button {
+  pointer-events: auto;
+}
+.hero-overlay > * {
+  animation: hero-fade 800ms 300ms both ease-out;
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-overlay > * {
+    animation: none;
+  }
+  .hero-canvas,
+  .hero-wordmark {
+    transition: none;
+  }
+}
 ```
 
 Text color on the overlay must keep AA contrast against `--hero-bg`. Note the small text can pass over the liquid; that is acceptable because the liquid only reaches there briefly.
@@ -668,14 +839,14 @@ Text color on the overlay must keep AA contrast against `--hero-bg`. Note the sm
 
 ## 11. Tuning knobs (everything in `config.ts` and the CSS variables)
 
-| Want | Change |
-|---|---|
-| Longer worm | raise `chainDelay` (and `historySeconds` to stay above `chainLength * chainDelay`) |
-| Fatter or thinner blob | scale `radii` |
-| Snappier or floatier | `headStiffness` up (snappier) / `headDamping` down (more wobble) |
-| More or fewer droplets | `dropCount` (the shader reads it automatically) |
-| Different colors | the four `--hero-liquid-*` variables |
-| Idle drift speed | the two multipliers inside `autoTarget` |
+| Want                   | Change                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| Longer worm            | raise `chainDelay` (and `historySeconds` to stay above `chainLength * chainDelay`) |
+| Fatter or thinner blob | scale `radii`                                                                      |
+| Snappier or floatier   | `headStiffness` up (snappier) / `headDamping` down (more wobble)                   |
+| More or fewer droplets | `dropCount` (the shader reads it automatically)                                    |
+| Different colors       | the four `--hero-liquid-*` variables                                               |
+| Idle drift speed       | the two multipliers inside `autoTarget`                                            |
 
 ## 12. When you finish
 

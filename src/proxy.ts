@@ -1,14 +1,22 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/lib/i18n/routing";
-import { getSecurityHeaders } from "@/lib/security/headers";
+import { getSecurityHeaders, isProductionRuntime } from "@/lib/security/headers";
 
 const handleI18nRouting = createIntlMiddleware(routing);
+
+const STUB_ROUTE_HASH: Record<string, string> = {
+  services: "#services",
+  packages: "#packages",
+  portfolio: "#work",
+  contact: "#contact",
+  about: "",
+};
 
 function buildRequestSecurityHeaders(nonce: string) {
   return getSecurityHeaders({
     nonce,
-    isDev: process.env.NODE_ENV !== "production",
+    isDev: !isProductionRuntime(),
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   });
 }
@@ -33,6 +41,22 @@ export function proxy(request: NextRequest): NextResponse {
   const cspHeader =
     securityHeaders.find((header) => header.key === "Content-Security-Policy")?.value ??
     "";
+
+  const stubMatch = pathname.match(
+    /^\/(?:(ar|en)\/)?(services|packages|portfolio|about|contact)\/?$/i
+  );
+  if (stubMatch) {
+    const matchedLocale = stubMatch[1]?.toLowerCase();
+    const matchedSection = stubMatch[2]!.toLowerCase();
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = matchedLocale === "en" ? "/en" : "/";
+    redirectUrl.hash = STUB_ROUTE_HASH[matchedSection] ?? "";
+    return applySecurityHeaders(
+      NextResponse.redirect(redirectUrl, 307),
+      nonce,
+      securityHeaders
+    );
+  }
 
   const localePrefixedAdmin = pathname.match(/^\/(?:ar|en)(\/admin(?:\/.*)?)$/i)?.[1];
   if (localePrefixedAdmin) {
@@ -75,5 +99,7 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|favicon.ico|.*\\..*).*)"],
+  matcher: [
+    "/((?!_next/|favicon.ico|icon|apple-icon|opengraph-image|twitter-image|.*\\..*).*)",
+  ],
 };

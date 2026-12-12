@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
-import NextLink from "next/link";
 import { Container } from "@/components/layout/Container";
 import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { footerNavItems } from "@/config/navigation";
@@ -31,12 +30,15 @@ export async function Footer() {
     pickLocalizedText(aboutEntry?.valueAr, aboutEntry?.valueEn, locale) ||
     tFooter("taglinePlaceholder");
 
+  const phone = settings.phone.trim();
+  const contactEmail = settings.contact_email.trim();
   const address = pickLocalizedText(settings.address_ar, settings.address_en, locale);
   const workingHours = pickLocalizedText(
     settings.working_hours_ar,
     settings.working_hours_en,
     locale
   );
+  const hasContactDetails = Boolean(phone || contactEmail || address || workingHours);
 
   const socialLinks = [
     { label: tFooter("socialFacebook"), href: sanitizeHttpUrl(settings.facebook_url) },
@@ -84,49 +86,51 @@ export async function Footer() {
             </ul>
           </div>
 
-          <div className="space-y-3">
-            <h2 className="tech-label">{tFooter("contactHeading")}</h2>
-            <ul className="text-small text-text-muted flex flex-col gap-2">
-              {settings.phone.trim() ? (
-                <li>
-                  <a
-                    href={`tel:${settings.phone.trim().replace(/\s+/g, "")}`}
-                    className="hover:text-text inline-flex min-h-11 items-center transition-colors"
-                  >
-                    <span dir="ltr" className="tabular-nums">
-                      {settings.phone}
-                    </span>
-                  </a>
-                </li>
-              ) : null}
-              {settings.contact_email.trim() ? (
-                <li>
-                  <a
-                    href={`mailto:${settings.contact_email.trim()}`}
-                    className="hover:text-text inline-flex min-h-11 items-center transition-colors"
-                  >
-                    <span dir="ltr">{settings.contact_email}</span>
-                  </a>
-                </li>
-              ) : null}
-              {address ? (
-                <li className="text-text-muted pt-1">
-                  <span className="text-text-faint">{tFooter("addressLabel")}: </span>
-                  {address}
-                </li>
-              ) : null}
-              {workingHours ? (
-                <li className="text-text-muted">
-                  <span className="text-text-faint">{tFooter("hoursLabel")}: </span>
-                  {workingHours}
-                </li>
-              ) : null}
-            </ul>
-          </div>
+          {hasContactDetails ? (
+            <div className="space-y-3">
+              <h2 className="tech-label">{tFooter("contactHeading")}</h2>
+              <ul className="text-small text-text-muted flex flex-col gap-2">
+                {phone ? (
+                  <li>
+                    <a
+                      href={`tel:${phone.replace(/\s+/g, "")}`}
+                      className="hover:text-text inline-flex min-h-11 items-center transition-colors"
+                    >
+                      <span dir="ltr" className="tabular-nums">
+                        {phone}
+                      </span>
+                    </a>
+                  </li>
+                ) : null}
+                {contactEmail ? (
+                  <li>
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="hover:text-text inline-flex min-h-11 items-center transition-colors"
+                    >
+                      <span dir="ltr">{contactEmail}</span>
+                    </a>
+                  </li>
+                ) : null}
+                {address ? (
+                  <li className="text-text-muted pt-1">
+                    <span className="text-text-faint">{tFooter("addressLabel")}: </span>
+                    {address}
+                  </li>
+                ) : null}
+                {workingHours ? (
+                  <li className="text-text-muted">
+                    <span className="text-text-faint">{tFooter("hoursLabel")}: </span>
+                    {workingHours}
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          ) : null}
 
-          <div className="space-y-3">
-            <h2 className="tech-label">{tFooter("socialHeading")}</h2>
-            {socialLinks.length > 0 ? (
+          {socialLinks.length > 0 ? (
+            <div className="space-y-3">
+              <h2 className="tech-label">{tFooter("socialHeading")}</h2>
               <ul className="flex flex-col gap-1">
                 {socialLinks.map((social) => (
                   <li key={social.label}>
@@ -141,19 +145,12 @@ export async function Footer() {
                   </li>
                 ))}
               </ul>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
 
-        <div className="border-border text-small text-text-faint mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+        <div className="border-border text-small text-text-faint mt-12 border-t pt-6">
           <p>{tFooter("copyright", { year: currentYear, brand: brandName })}</p>
-          <NextLink
-            href="/admin"
-            prefetch={false}
-            className="text-text-faint hover:text-text inline-flex min-h-11 items-center text-xs transition-colors"
-          >
-            {locale === "ar" ? "لوحة الإدارة" : "Admin"}
-          </NextLink>
         </div>
       </Container>
     </footer>

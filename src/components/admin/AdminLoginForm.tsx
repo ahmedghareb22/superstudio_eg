@@ -76,7 +76,6 @@ export function AdminLoginForm({
           required
           autoComplete="email"
           dir="ltr"
-          placeholder="admin@superstudioeg.com"
         />
       </div>
 

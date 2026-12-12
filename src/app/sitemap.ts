@@ -4,16 +4,36 @@ import { isIndexingAllowed } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
-// TODO: Pull published project slugs dynamically from features/portfolio/queries.ts.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!isIndexingAllowed()) {
     return [];
   }
 
-  const staticPaths = ["", "/services", "/packages", "/portfolio", "/about", "/contact"];
+  const arUrl = `${siteConfig.url}/`;
+  const enUrl = `${siteConfig.url}/en`;
+  const lastModified = new Date();
+  const alternates = {
+    languages: {
+      ar: arUrl,
+      en: enUrl,
+      "x-default": arUrl,
+    },
+  };
 
-  return staticPaths.map((path) => ({
-    url: `${siteConfig.url}${path || "/"}`,
-    lastModified: new Date(),
-  }));
+  return [
+    {
+      url: arUrl,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 1,
+      alternates,
+    },
+    {
+      url: enUrl,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+      alternates,
+    },
+  ];
 }

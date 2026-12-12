@@ -1,4 +1,4 @@
-import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { Cairo, Inter } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
@@ -10,9 +10,9 @@ const display = Inter({
   display: "swap",
 });
 
-const arabicFont = IBM_Plex_Sans_Arabic({
+const arabicFont = Cairo({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-arabic",
   display: "swap",
 });

@@ -61,6 +61,11 @@ export function ContactCtaSection({
   const whatsappHref = whatsappDigits
     ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(whatsappGreeting)}`
     : null;
+  const phone = settings.phone.trim();
+  const contactEmail = settings.contact_email.trim();
+  const hasDirectChannels = Boolean(
+    whatsappHref || phone || contactEmail || address || workingHours
+  );
 
   return (
     <Section id="contact" spacing="lg" className="border-border bg-surface-1/40 border-t">
@@ -77,67 +82,69 @@ export function ContactCtaSection({
               ) : null}
             </div>
 
-            <div className="border-border space-y-4 border-t pt-6">
-              <p className="tech-label">{directHeading}</p>
-              <ul className="space-y-3">
-                {whatsappHref ? (
-                  <li>
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-small text-text hover:text-success inline-flex min-h-11 items-center gap-3 transition-colors"
-                    >
-                      <MessageCircle
-                        className="text-success size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{whatsappLabel}</span>
-                    </a>
-                  </li>
-                ) : null}
+            {hasDirectChannels ? (
+              <div className="border-border space-y-4 border-t pt-6">
+                <p className="tech-label">{directHeading}</p>
+                <ul className="space-y-3">
+                  {whatsappHref ? (
+                    <li>
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-small text-text hover:text-success inline-flex min-h-11 items-center gap-3 transition-colors"
+                      >
+                        <MessageCircle
+                          className="text-success size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{whatsappLabel}</span>
+                      </a>
+                    </li>
+                  ) : null}
 
-                {settings.phone.trim() ? (
-                  <li>
-                    <a
-                      href={`tel:${settings.phone.trim().replace(/\s+/g, "")}`}
-                      className="text-small text-text-muted hover:text-text inline-flex min-h-11 items-center gap-3 transition-colors"
-                    >
-                      <Phone className="size-4 shrink-0" aria-hidden="true" />
-                      <span dir="ltr" className="tabular-nums">
-                        {settings.phone}
-                      </span>
-                    </a>
-                  </li>
-                ) : null}
+                  {phone ? (
+                    <li>
+                      <a
+                        href={`tel:${phone.replace(/\s+/g, "")}`}
+                        className="text-small text-text-muted hover:text-text inline-flex min-h-11 items-center gap-3 transition-colors"
+                      >
+                        <Phone className="size-4 shrink-0" aria-hidden="true" />
+                        <span dir="ltr" className="tabular-nums">
+                          {phone}
+                        </span>
+                      </a>
+                    </li>
+                  ) : null}
 
-                {settings.contact_email.trim() ? (
-                  <li>
-                    <a
-                      href={`mailto:${settings.contact_email.trim()}`}
-                      className="text-small text-text-muted hover:text-text inline-flex min-h-11 items-center gap-3 transition-colors"
-                    >
-                      <Mail className="size-4 shrink-0" aria-hidden="true" />
-                      <span dir="ltr">{settings.contact_email}</span>
-                    </a>
-                  </li>
-                ) : null}
+                  {contactEmail ? (
+                    <li>
+                      <a
+                        href={`mailto:${contactEmail}`}
+                        className="text-small text-text-muted hover:text-text inline-flex min-h-11 items-center gap-3 transition-colors"
+                      >
+                        <Mail className="size-4 shrink-0" aria-hidden="true" />
+                        <span dir="ltr">{contactEmail}</span>
+                      </a>
+                    </li>
+                  ) : null}
 
-                {address ? (
-                  <li className="text-small text-text-muted flex items-center gap-3">
-                    <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                    <span>{address}</span>
-                  </li>
-                ) : null}
+                  {address ? (
+                    <li className="text-small text-text-muted flex items-center gap-3">
+                      <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                      <span>{address}</span>
+                    </li>
+                  ) : null}
 
-                {workingHours ? (
-                  <li className="text-small text-text-muted flex items-center gap-3">
-                    <Clock className="size-4 shrink-0" aria-hidden="true" />
-                    <span>{workingHours}</span>
-                  </li>
-                ) : null}
-              </ul>
-            </div>
+                  {workingHours ? (
+                    <li className="text-small text-text-muted flex items-center gap-3">
+                      <Clock className="size-4 shrink-0" aria-hidden="true" />
+                      <span>{workingHours}</span>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
           </ScrollReveal>
 
           <ScrollReveal delayIndex={1} className="lg:col-span-7">

@@ -53,6 +53,7 @@ export interface OrderFormLabels {
   submitting: string;
   thankYouTitle: string;
   sendAnother: string;
+  privacyNotice: string;
   errors: Record<ContactFieldErrorKey, string>;
 }
 
@@ -443,6 +444,10 @@ export function OrderForm({
         <span>{isPending ? labels.submitting : labels.submit}</span>
         <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
       </Button>
+
+      <p className="text-text-muted text-center text-xs leading-relaxed">
+        {labels.privacyNotice}
+      </p>
     </form>
   );
 }

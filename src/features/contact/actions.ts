@@ -1,7 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
-import { siteConfig } from "@/config/site";
 import {
   contactSchema,
   CUSTOM_PACKAGE_SLUG,
@@ -15,6 +13,7 @@ import type { AppLocale } from "@/lib/i18n/routing";
 import { hasSupabaseAdminEnv } from "@/lib/env";
 import { notifyNewLead } from "@/lib/notifications";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { getClientIp, verifySameOrigin } from "@/lib/security/request";
 import { maskPhone } from "@/lib/security/sanitize";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -64,38 +63,6 @@ function readLocale(input: unknown): AppLocale {
     return "en";
   }
   return "ar";
-}
-
-async function verifySameOrigin(): Promise<boolean> {
-  const reqHeaders = await headers();
-  const origin = reqHeaders.get("origin");
-  if (!origin) {
-    return true;
-  }
-
-  const forwardedHost = reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host");
-  try {
-    const originHost = new URL(origin).host;
-    if (forwardedHost && originHost === forwardedHost) {
-      return true;
-    }
-    const configuredHost = new URL(siteConfig.url).host;
-    return originHost === configuredHost;
-  } catch {
-    return false;
-  }
-}
-
-async function getClientIp(): Promise<string> {
-  const reqHeaders = await headers();
-  const forwardedFor = reqHeaders.get("x-forwarded-for");
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
-    if (first) {
-      return first;
-    }
-  }
-  return reqHeaders.get("x-real-ip")?.trim() || "unknown";
 }
 
 function readRawHoneypot(input: unknown): string {

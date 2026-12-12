@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { Cairo, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/admin/Toast";
 import "../globals.css";
@@ -10,9 +10,9 @@ const display = Inter({
   display: "swap",
 });
 
-const arabicFont = IBM_Plex_Sans_Arabic({
+const arabicFont = Cairo({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-arabic",
   display: "swap",
 });

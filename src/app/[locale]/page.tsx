@@ -238,6 +238,7 @@ export default async function HomePage({ params, searchParams }: PageProps) {
           submitting: tHome("contact.submitting"),
           thankYouTitle: tHome("contact.thankYouTitle"),
           sendAnother: tHome("contact.sendAnother"),
+          privacyNotice: tHome("contact.privacyNotice"),
           errors: {
             name: tHome("contact.errors.name"),
             phone: tHome("contact.errors.phone"),

@@ -3,7 +3,12 @@
   isolation: isolate;
   overflow: hidden;
   min-height: calc(100svh - var(--header-height));
-  background: var(--hero-bg);
+  background-color: var(--hero-bg);
+  background-image:
+    linear-gradient(to right, rgb(244 244 241 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(244 244 241 / 0.06) 1px, transparent 1px);
+  background-size: clamp(96px, 15.5svh, 144px) clamp(96px, 15.5svh, 144px);
+  background-position: center center;
   color: var(--hero-ink);
   touch-action: pan-y; /* vertical page scroll still works on touch */
 }

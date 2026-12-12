@@ -134,9 +134,18 @@ void main() {
   vec2 p = vec2(vUv.x * asp, vUv.y);
   float px = 1.0 / uRes.y;
 
-  // 1) Base page + 1:1 native-DPR anti-aliased black wordmark
+  // 1) Base page + subtle wide square grid + 1:1 native-DPR anti-aliased wordmark
+  float gridSize = 0.155;
+  vec2 gp = (p - vec2(asp * 0.5, 0.5)) / gridSize;
+  vec2 gf = abs(fract(gp + 0.5) - 0.5) * gridSize;
+  float gDist = min(gf.x, gf.y);
+  float gLine = 1.0 - smoothstep(px * 0.45, px * 1.45, gDist);
+  vec2 edgeNorm = abs(vUv - 0.5) * 2.0;
+  float gFade = mix(1.0, 0.45, smoothstep(0.55, 1.0, max(edgeNorm.x, edgeNorm.y)));
+  vec3 bgGrid = mix(uBg, uInk, gLine * 0.065 * gFade);
+
   float txt = texture(uText, vUv).a;
-  vec3 col = mix(uBg, uInk, txt);
+  vec3 col = mix(bgGrid, uInk, txt);
 
   // 2) Lagging shadow trail over dark canvas and light wordmark
   float ds = shadowField(p);

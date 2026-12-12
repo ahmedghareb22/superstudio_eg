@@ -67,7 +67,13 @@ Goal: one consistent, premium, slightly sci-fi look, derived from the hero: huge
   --accent-orange: #ff6a00;
   --accent-blue: #1b2bff;
   --accent-violet: #3a1f8f;
-  --gradient-liquid: linear-gradient(120deg, #ff1f8e 0%, #ff6a00 35%, #1b2bff 70%, #3a1f8f 100%);
+  --gradient-liquid: linear-gradient(
+    120deg,
+    #ff1f8e 0%,
+    #ff6a00 35%,
+    #1b2bff 70%,
+    #3a1f8f 100%
+  );
   /* shape */
   --radius-sm: 12px;
   --radius-md: 20px;
@@ -126,22 +132,23 @@ Update the temporary `/[locale]/design-system` page (noindex, dev only) to show:
 
 All tables have `id`, `created_at`, `updated_at`, `updated_by`, `active` (boolean, default true) and `sort_order` (int) unless noted. **RLS on every table**: public can only `SELECT` rows where `active = true` (and `published = true` for projects). All writes are admin-only. Every text pair is `*_ar` / `*_en`.
 
-| Table | Columns (besides the common ones) |
-|---|---|
-| `site_settings` (single row) | brand_name, whatsapp_number, contact_email, phone, facebook_url, instagram_url, tiktok_url, youtube_url, address_ar/en, working_hours_ar/en, default_seo_title_ar/en, default_seo_description_ar/en, show_whatsapp_button (bool) |
-| `site_content` | key (unique, e.g. `home.hero.tagline`), value_ar, value_en. Keys are registered in code (`config/content-keys.ts`) with a label and a default value, so the admin only shows known keys |
-| `services` | slug, icon_key, title_ar/en, description_ar/en |
-| `packages` | slug, type (`one_time` \| `monthly` \| `single`), name_ar/en, tagline_ar/en, price (numeric), original_price (numeric, nullable), is_starting_from (bool), currency (default `EGP`), features_ar (text[]), features_en (text[]), bonus_ar/en (nullable, the "free gift" line), note_ar/en (nullable), is_popular (bool), cta_label_ar/en |
-| `process_steps` | title_ar/en, description_ar/en |
-| `faqs` | question_ar/en, answer_ar/en |
-| `projects` | as defined in section 7 (Phase 3) |
-| `leads` | as already defined, plus `locale` |
+| Table                        | Columns (besides the common ones)                                                                                                                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site_settings` (single row) | brand_name, whatsapp_number, contact_email, phone, facebook_url, instagram_url, tiktok_url, youtube_url, address_ar/en, working_hours_ar/en, default_seo_title_ar/en, default_seo_description_ar/en, show_whatsapp_button (bool)                                                                                                         |
+| `site_content`               | key (unique, e.g. `home.hero.tagline`), value_ar, value_en. Keys are registered in code (`config/content-keys.ts`) with a label and a default value, so the admin only shows known keys                                                                                                                                                  |
+| `services`                   | slug, icon_key, title_ar/en, description_ar/en                                                                                                                                                                                                                                                                                           |
+| `packages`                   | slug, type (`one_time` \| `monthly` \| `single`), name_ar/en, tagline_ar/en, price (numeric), original_price (numeric, nullable), is_starting_from (bool), currency (default `EGP`), features_ar (text[]), features_en (text[]), bonus_ar/en (nullable, the "free gift" line), note_ar/en (nullable), is_popular (bool), cta_label_ar/en |
+| `process_steps`              | title_ar/en, description_ar/en                                                                                                                                                                                                                                                                                                           |
+| `faqs`                       | question_ar/en, answer_ar/en                                                                                                                                                                                                                                                                                                             |
+| `projects`                   | as defined in section 7 (Phase 3)                                                                                                                                                                                                                                                                                                        |
+| `leads`                      | as already defined, plus `locale`                                                                                                                                                                                                                                                                                                        |
 
 **Rules:** plain text only in all content fields. No HTML, no markdown rendering, everything rendered as text (XSS-safe). Price must be a number between 0 and 1,000,000.
 
 ### Seed data (`supabase/seed.sql`, real content from my plan, all editable later)
 
 **Packages (one_time):**
+
 1. `launch`: "Launch" / "الانطلاقة": price 2500, original 3000. Features: logo, brand identity (new or refresh), Facebook cover + page icon, short promo video for the product or brand.
 2. `presence`: "Presence" / "الحضور": price 5000, original 6000, popular. Features: everything in Launch, plus 10 designed posts. Bonus: brand usage guide (colors and fonts) + ready post templates.
 3. `online`: "Online" / "الأونلاين": price 10000. Features: brand identity, website of 3 to 5 pages (Home, About, Services, Contact), website photos, video.
@@ -206,11 +213,13 @@ Admin UI language: **Arabic, RTL, dark**, using the same design system but simpl
 **Flow:** in `/admin/projects` I click "Import from GitHub", pick repos, they become **DRAFT** projects (never auto-published). I edit them, add an image, and publish.
 
 **Import:**
+
 - Lists repos of `GITHUB_USERNAME` server-side only. Excludes forks and archived by default (toggles). Search box. Marks "already imported". Cached about 5 minutes, with a refresh button.
 - Each imported repo fills: title (repo name prettified), description (repo description), tags (topics + main language), `github_repo`, `github_url`, `live_url` (repo homepage field), `source = github`.
 - Re-sync fills **only empty fields**. It never overwrites anything I edited. Store `github_synced_at`.
 
 **Image candidates (best effort, optional, up to 6), in priority order:**
+
 1. The custom social preview via GraphQL `openGraphImageUrl`, used **only** when `usesCustomOpenGraphImage` is true (the auto-generated card is useless, skip it).
 2. Images in the README (markdown `![](...)` and HTML `<img src>`), resolving relative paths against the default branch. Skip badges and icons (shields.io, `.svg`, tiny images).
 3. Files at the repo root or in `/docs`, `/public`, `/assets`, `/screenshots` named like preview, screenshot(s), cover, banner, thumbnail, demo (png, jpg, jpeg, webp).
@@ -228,10 +237,12 @@ I see the candidates as clickable thumbnails and can pick one, upload my own, or
 ## 8. Phases
 
 **Phase 1: Foundation** (sections 1, 2, 3)
+
 - Dark-only patch, design tokens, typography, restyled primitives, bilingual routing and switcher, simple header and footer in the new style, updated `/design-system` page.
 - The home page still shows only the hero.
 
 **Phase 2: Data and core admin** (sections 4, 5, 6.1, 6.2 except Projects)
+
 - Migrations with RLS, seed data, content layer with fallbacks and caching, admin shell with reusable components, Packages, Services, Process, FAQ, Site content, Settings, Leads, Dashboard.
 
 **Phase 3: Projects and GitHub** (section 7)

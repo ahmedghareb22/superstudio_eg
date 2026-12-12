@@ -11,17 +11,6 @@ export interface SiteConfig {
     whatsappFloat: boolean;
     designSystemPreview: boolean;
   };
-  contact: {
-    email: string;
-    phone: string;
-    whatsapp: string;
-  };
-  socials: {
-    github: string;
-    linkedin: string;
-    x: string;
-    instagram: string;
-  };
 }
 
 function resolveSiteUrl(): string {
@@ -49,20 +38,9 @@ export const siteConfig: SiteConfig = {
   url: resolveSiteUrl(),
   defaultLocale: "ar",
   locales: ["ar", "en"],
-  ogImage: "/og/default.png",
+  ogImage: "/opengraph-image",
   features: {
     whatsappFloat: true,
     designSystemPreview: true,
-  },
-  contact: {
-    email: "ahmed2003ghareb@gmail.com",
-    phone: "+201286266142",
-    whatsapp: "201286266142",
-  },
-  socials: {
-    github: "https://github.com",
-    linkedin: "https://linkedin.com",
-    x: "https://x.com",
-    instagram: "https://instagram.com",
   },
 };

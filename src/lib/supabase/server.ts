@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
 import { getClientEnv } from "@/lib/env";
-import { isPreviewEnvironment } from "@/lib/security/headers";
+import { isPreviewEnvironment, isProductionRuntime } from "@/lib/security/headers";
 import type { Database } from "@/types/database";
 
 // Server-side Supabase client bound to Next.js request cookies.
@@ -15,10 +15,10 @@ export async function createSupabaseServerClient() {
   const isHttps =
     forwardedProto === "https" ||
     originHeader.startsWith("https://") ||
-    (process.env.APP_URL?.startsWith("https://") ?? false) ||
-    process.env.NODE_ENV === "production";
+    isProductionRuntime();
   const isIframePreview =
-    reqHeaders.get("sec-fetch-dest") === "iframe" || isPreviewEnvironment();
+    !isProductionRuntime() &&
+    (reqHeaders.get("sec-fetch-dest") === "iframe" || isPreviewEnvironment());
 
   return createServerClient<Database>(
     NEXT_PUBLIC_SUPABASE_URL,

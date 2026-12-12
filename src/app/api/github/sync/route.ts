@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { getOptionalAdminSession } from "@/features/auth/session";
 import {
@@ -88,7 +88,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   revalidateTag(CONTENT_TAGS.githubRepos, "max");
-  revalidateTag(CONTENT_TAGS.projects, "max");
+  revalidateTag(CONTENT_TAGS.projects, { expire: 0 });
+  revalidatePath("/");
+  revalidatePath("/ar");
+  revalidatePath("/en");
 
   return NextResponse.json({ ok: true, syncedCount });
 }

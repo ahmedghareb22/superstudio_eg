@@ -10,12 +10,15 @@ export interface CspOptions {
   supabaseUrl?: string;
 }
 
+export function isProductionRuntime(): boolean {
+  return process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
+}
+
 export function isPreviewEnvironment(): boolean {
-  if (process.env.NODE_ENV !== "production") {
-    return true;
+  if (isProductionRuntime()) {
+    return false;
   }
-  const appUrl = process.env.APP_URL ?? "";
-  return appUrl.includes(".run.app") || process.env.ALLOW_PREVIEW_IFRAME === "true";
+  return process.env.NODE_ENV !== "production";
 }
 
 function getOrigin(urlValue?: string): string | null {
@@ -31,7 +34,7 @@ function getOrigin(urlValue?: string): string | null {
 
 export function buildCspHeader({
   nonce,
-  isDev = false,
+  isDev = !isProductionRuntime(),
   isPreview = isPreviewEnvironment(),
   supabaseUrl,
 }: CspOptions): string {
@@ -40,10 +43,12 @@ export function buildCspHeader({
     ? supabaseOrigin.replace(/^https:/, "wss:").replace(/^http:/, "ws:")
     : null;
 
-  const scriptSrc =
-    isDev || isPreview
-      ? "'self' 'unsafe-inline' 'unsafe-eval'"
-      : ["'self'", `'nonce-${nonce}'`].join(" ");
+  const isProd = isProductionRuntime();
+  const allowDevRelaxations = !isProd && (isDev || isPreview);
+
+  const scriptSrc = allowDevRelaxations
+    ? "'self' 'unsafe-inline' 'unsafe-eval'"
+    : ["'self'", `'nonce-${nonce}'`].join(" ");
 
   const styleSrc = "'self' 'unsafe-inline'";
 
@@ -56,7 +61,7 @@ export function buildCspHeader({
 
   const connectSrc = [
     "'self'",
-    ...(isDev ? ["ws:", "wss:"] : []),
+    ...(allowDevRelaxations ? ["ws:", "wss:"] : []),
     ...(supabaseOrigin ? [supabaseOrigin] : []),
     ...(supabaseWsOrigin ? [supabaseWsOrigin] : []),
   ].join(" ");
@@ -70,9 +75,9 @@ export function buildCspHeader({
     `connect-src ${connectSrc}`,
     "object-src 'none'",
     "base-uri 'self'",
-    ...(isPreview ? [] : ["frame-ancestors 'none'"]),
+    ...(allowDevRelaxations ? [] : ["frame-ancestors 'none'"]),
     "form-action 'self'",
-    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+    ...(allowDevRelaxations ? [] : ["upgrade-insecure-requests"]),
   ];
 
   return directives.join("; ");
@@ -81,6 +86,8 @@ export function buildCspHeader({
 export function getStaticSecurityHeaders(
   isPreview = isPreviewEnvironment()
 ): SecurityHeaderEntry[] {
+  const enforceFrameDeny = isProductionRuntime() || !isPreview;
+
   return [
     {
       key: "Strict-Transport-Security",
@@ -98,19 +105,21 @@ export function getStaticSecurityHeaders(
       key: "Permissions-Policy",
       value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
     },
-    ...(isPreview
-      ? []
-      : [
+    ...(enforceFrameDeny
+      ? [
           {
             key: "X-Frame-Options",
             value: "DENY",
           },
-        ]),
+        ]
+      : []),
   ];
 }
 
 export function getSecurityHeaders(options: CspOptions): SecurityHeaderEntry[] {
-  const isPreview = options.isPreview ?? isPreviewEnvironment();
+  const isPreview = isProductionRuntime()
+    ? false
+    : (options.isPreview ?? isPreviewEnvironment());
   return [
     {
       key: "Content-Security-Policy",

@@ -312,34 +312,60 @@ export async function getProjectImageCandidates(
     }
   }
 
-  // 3. Files at root or /docs, /public, /assets, /screenshots named preview/cover/etc.
+  // 3. Files at root or existing /docs, /public, /assets, /screenshots dirs named preview/cover/etc.
   if (candidates.length < MAX_IMAGE_CANDIDATES) {
-    const dirResults = await Promise.allSettled(
-      TARGET_ASSET_DIRS.map((dirPath) =>
-        octokit.rest.repos.getContent({ owner, repo, path: dirPath })
-      )
-    );
+    try {
+      const rootRes = await octokit.rest.repos.getContent({ owner, repo, path: "" });
+      if (Array.isArray(rootRes.data)) {
+        const collectDirEntries = (entries: typeof rootRes.data) => {
+          for (const entry of entries) {
+            if (candidates.length >= MAX_IMAGE_CANDIDATES) break;
+            if (entry.type !== "file") continue;
+            if (!matchesCandidateFilename(entry.name)) continue;
 
-    for (const res of dirResults) {
-      if (candidates.length >= MAX_IMAGE_CANDIDATES) break;
-      if (res.status !== "fulfilled" || !Array.isArray(res.value.data)) continue;
+            const repoPath = entry.path;
+            const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(defaultBranch)}/${repoPath}`;
+            pushCandidate({
+              id: `repo-file-${candidates.length + 1}`,
+              source: "repo_file",
+              label: repoPath,
+              url: isPrivateRepo ? null : rawUrl,
+              repoPath,
+              isPrivateRepo,
+            });
+          }
+        };
 
-      for (const entry of res.value.data) {
-        if (candidates.length >= MAX_IMAGE_CANDIDATES) break;
-        if (entry.type !== "file") continue;
-        if (!matchesCandidateFilename(entry.name)) continue;
+        collectDirEntries(rootRes.data);
 
-        const repoPath = entry.path;
-        const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(defaultBranch)}/${repoPath}`;
-        pushCandidate({
-          id: `repo-file-${candidates.length + 1}`,
-          source: "repo_file",
-          label: repoPath,
-          url: isPrivateRepo ? null : rawUrl,
-          repoPath,
-          isPrivateRepo,
-        });
+        if (candidates.length < MAX_IMAGE_CANDIDATES) {
+          const targetSubdirs = new Set<string>(
+            TARGET_ASSET_DIRS.filter((dir) => dir.length > 0)
+          );
+          const existingSubdirs = rootRes.data
+            .filter(
+              (entry) =>
+                entry.type === "dir" && targetSubdirs.has(entry.name.toLowerCase())
+            )
+            .map((entry) => entry.path);
+
+          if (existingSubdirs.length > 0) {
+            const subDirResults = await Promise.allSettled(
+              existingSubdirs.map((dirPath) =>
+                octokit.rest.repos.getContent({ owner, repo, path: dirPath })
+              )
+            );
+
+            for (const res of subDirResults) {
+              if (candidates.length >= MAX_IMAGE_CANDIDATES) break;
+              if (res.status !== "fulfilled" || !Array.isArray(res.value.data)) continue;
+              collectDirEntries(res.value.data);
+            }
+          }
+        }
       }
+    } catch {
+      // Empty repository or inaccessible root contents
     }
   }
 

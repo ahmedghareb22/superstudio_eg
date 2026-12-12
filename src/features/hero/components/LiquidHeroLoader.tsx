@@ -1,7 +1,8 @@
 "use client";
 
-import { LiquidHeroCanvas } from "./LiquidHeroCanvas";
+import dynamic from "next/dynamic";
 
-export function LiquidHeroLoader() {
-  return <LiquidHeroCanvas />;
-}
+export const LiquidHeroLoader = dynamic(
+  () => import("./LiquidHeroCanvas").then((m) => m.LiquidHeroCanvas),
+  { ssr: false }
+);

@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { IBM_Plex_Sans_Arabic, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Cairo, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SkipToContent } from "@/components/layout/SkipToContent";
 import { FloatingWhatsApp } from "@/components/shared/FloatingWhatsApp";
+import { LiquidCursor } from "@/components/shared/LiquidCursor";
 import { siteConfig } from "@/config/site";
 import "@/features/hero/hero.css";
 import { routing, type AppLocale } from "@/lib/i18n/routing";
@@ -20,9 +21,9 @@ const display = Inter({
   display: "swap",
 });
 
-const arabicFont = IBM_Plex_Sans_Arabic({
+const arabicFont = Cairo({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-arabic",
   display: "swap",
 });
@@ -98,6 +99,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <Footer />
           <FloatingWhatsApp />
         </NextIntlClientProvider>
+        <LiquidCursor />
       </body>
     </html>
   );

@@ -42,7 +42,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <Link
               href="/admin/login"
               prefetch={false}
-              className="border-border-strong bg-surface-2 text-text hover:bg-surface-3 inline-flex h-11 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors"
+              className="border-border-strong bg-surface-2 text-text hover:bg-surface-1 inline-flex h-11 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors"
             >
               صفحة تسجيل الدخول
             </Link>

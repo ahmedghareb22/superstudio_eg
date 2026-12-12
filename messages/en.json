@@ -86,6 +86,7 @@
       "submitting": "Sending...",
       "thankYouTitle": "Request received",
       "sendAnother": "Submit another request",
+      "privacyNotice": "By submitting this form, your information is used solely to respond to your inquiry and is never shared with third parties.",
       "errors": {
         "name": "Please enter your name (at least 2 characters).",
         "phone": "Please enter a valid Egyptian mobile number (01XXXXXXXXX or +20...).",

@@ -46,14 +46,14 @@ Apply these rules from the first commit. Treat them as requirements, not suggest
 
 ## 6. HTTP security headers (set in `next.config.ts` / `proxy.ts`)
 
-| Header | Value |
-|---|---|
-| `Content-Security-Policy` | Nonce-based, `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `form-action 'self'`. Allow only the specific Supabase, image and analytics origins that are used |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` |
-| `X-Content-Type-Options` | `nosniff` |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | Disable camera, microphone, geolocation, and anything unused |
-| `X-Frame-Options` | `DENY` (kept for older browsers) |
+| Header                      | Value                                                                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Content-Security-Policy`   | Nonce-based, `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `form-action 'self'`. Allow only the specific Supabase, image and analytics origins that are used |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload`                                                                                                                                                         |
+| `X-Content-Type-Options`    | `nosniff`                                                                                                                                                                                              |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                                                                                                      |
+| `Permissions-Policy`        | Disable camera, microphone, geolocation, and anything unused                                                                                                                                           |
+| `X-Frame-Options`           | `DENY` (kept for older browsers)                                                                                                                                                                       |
 
 Also: `poweredByHeader: false` in Next config, and `images.remotePatterns` limited to the exact allowed hosts.
 

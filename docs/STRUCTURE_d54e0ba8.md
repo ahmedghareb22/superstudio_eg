@@ -4,22 +4,22 @@ Scope of this phase: **structure and configuration only**. No page design, no re
 
 ## 1. Stack (latest stable, pinned)
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Framework | Next.js **16.5.x** (App Router, Turbopack) | Pin the exact version in package.json. Upgrade to the patched 16.5.x after the Dec 15, 2026 security release |
-| Language | TypeScript (strict) | `strict`, `noUncheckedIndexedAccess`, no `any` |
-| UI | React 19, Tailwind CSS v4, shadcn/ui | |
-| Animation | `motion` | Only in client components, lazy-loaded |
-| Forms / validation | react-hook-form + Zod | One Zod schema shared by client and server |
-| i18n | next-intl | Arabic default (RTL), English ready |
-| Backend | Next.js Route Handlers + Server Actions | No separate Node server |
-| Database | Supabase (Postgres) | Auth + Storage + RLS |
-| Admin | `/admin` protected by Supabase Auth | |
-| GitHub | `@octokit/rest`, server-side only | Syncs repos into the portfolio |
-| Email | Resend | Contact form notifications |
-| Rate limiting | Upstash Ratelimit | |
-| Lint / format | ESLint (flat config) + Prettier | |
-| Tests | Vitest (unit), Playwright (e2e, later) | |
+| Layer              | Choice                                     | Notes                                                                                                        |
+| ------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Framework          | Next.js **16.5.x** (App Router, Turbopack) | Pin the exact version in package.json. Upgrade to the patched 16.5.x after the Dec 15, 2026 security release |
+| Language           | TypeScript (strict)                        | `strict`, `noUncheckedIndexedAccess`, no `any`                                                               |
+| UI                 | React 19, Tailwind CSS v4, shadcn/ui       |                                                                                                              |
+| Animation          | `motion`                                   | Only in client components, lazy-loaded                                                                       |
+| Forms / validation | react-hook-form + Zod                      | One Zod schema shared by client and server                                                                   |
+| i18n               | next-intl                                  | Arabic default (RTL), English ready                                                                          |
+| Backend            | Next.js Route Handlers + Server Actions    | No separate Node server                                                                                      |
+| Database           | Supabase (Postgres)                        | Auth + Storage + RLS                                                                                         |
+| Admin              | `/admin` protected by Supabase Auth        |                                                                                                              |
+| GitHub             | `@octokit/rest`, server-side only          | Syncs repos into the portfolio                                                                               |
+| Email              | Resend                                     | Contact form notifications                                                                                   |
+| Rate limiting      | Upstash Ratelimit                          |                                                                                                              |
+| Lint / format      | ESLint (flat config) + Prettier            |                                                                                                              |
+| Tests              | Vitest (unit), Playwright (e2e, later)     |                                                                                                              |
 
 ## 2. Architecture rules (non-negotiable)
 
