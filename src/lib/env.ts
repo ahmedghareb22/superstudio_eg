@@ -4,6 +4,7 @@ const clientEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().min(1).optional(),
 });
 
 const serverEnvSchema = z
@@ -103,6 +104,9 @@ export function getClientEnv(): ClientEnv {
     NEXT_PUBLIC_SUPABASE_URL: emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_URL),
     NEXT_PUBLIC_SUPABASE_ANON_KEY: emptyToUndefined(
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ),
+    NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: emptyToUndefined(
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ),
   });
 
@@ -314,4 +318,8 @@ export function hasGitHubEnv(): boolean {
 
 export function isIndexingAllowed(): boolean {
   return emptyToUndefined(process.env.ALLOW_INDEXING)?.toLowerCase() === "true";
+}
+
+export function getGoogleSiteVerification(): string | undefined {
+  return emptyToUndefined(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION);
 }

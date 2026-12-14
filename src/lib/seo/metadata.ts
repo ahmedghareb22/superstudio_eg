@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { isIndexingAllowed } from "@/lib/env";
+import { getGoogleSiteVerification, isIndexingAllowed } from "@/lib/env";
 import type { AppLocale } from "@/lib/i18n/routing";
 
 export interface BuildMetadataOptions {
@@ -32,15 +32,19 @@ export function buildMetadata({
   description,
   locale,
   pathname = "/",
-  image = siteConfig.ogImage,
+  image,
   noIndex = false,
 }: BuildMetadataOptions): Metadata {
   const canonical = buildLocalizedUrl(locale, pathname);
   const fullTitle = title.includes(siteConfig.name)
     ? title
     : `${title} | ${siteConfig.name}`;
-  const ogImageUrl = image.startsWith("http") ? image : `${siteConfig.url}${image}`;
+  const resolvedImage = image ?? `/${locale}${siteConfig.ogImage}`;
+  const ogImageUrl = resolvedImage.startsWith("http")
+    ? resolvedImage
+    : `${siteConfig.url}${resolvedImage}`;
   const shouldNoIndex = noIndex || !isIndexingAllowed();
+  const googleVerification = getGoogleSiteVerification();
 
   return {
     title: fullTitle,
@@ -76,6 +80,13 @@ export function buildMetadata({
       description,
       images: [ogImageUrl],
     },
+    ...(googleVerification
+      ? {
+          verification: {
+            google: googleVerification,
+          },
+        }
+      : {}),
     robots: shouldNoIndex
       ? {
           index: false,

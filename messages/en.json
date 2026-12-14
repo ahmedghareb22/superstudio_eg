@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Super Studio EG",
-    "description": "Placeholder site description."
+    "title": "Super Studio EG | Branding, Content & Websites in Alexandria",
+    "description": "Creative studio in Alexandria designing brand identities, social media content, promo videos and websites for small and growing businesses across Egypt."
   },
   "common": {
     "brandName": "Super Studio EG",
@@ -32,6 +32,7 @@
     "contact": "Contact"
   },
   "hero": {
+    "heading": "Creative studio in Alexandria for branding, content and websites",
     "tagline": "Brands, content and websites for businesses that want to be noticed.",
     "cta": "Start your project",
     "browse": "Browse our work",
@@ -104,7 +105,7 @@
     }
   },
   "footer": {
-    "taglinePlaceholder": "Temporary studio placeholder description goes here.",
+    "aboutFallback": "Creative studio in Alexandria crafting brand identities, social content, promo videos, and practical websites for businesses across Egypt.",
     "navigationHeading": "Navigation",
     "contactHeading": "Contact",
     "socialHeading": "Social",
@@ -121,7 +122,7 @@
   "designSystem": {
     "sectionLabel": "00 / DESIGN SYSTEM",
     "title": "Futuristic Ink",
-    "subtitle": "Temporary internal preview of dark-only tokens, bilingual typography, liquid accents, controls, and motion.",
+    "subtitle": "Internal reference for dark-only tokens, bilingual typography, liquid accents, controls, and motion.",
     "surfacesHeading": "01 / Surfaces & Tokens",
     "accentsHeading": "02 / Liquid Accents",
     "typographyHeading": "03 / Bilingual Type Scale",
@@ -138,7 +139,7 @@
     "h2Sample": "Crafted With Precision",
     "h3Sample": "Modular layout block heading",
     "h4Sample": "Compact card heading sample",
-    "bodySample": "Body paragraph placeholder for verifying legibility, hairline contrast, and line-height rhythm across English and Arabic layouts.",
+    "bodySample": "Sample paragraph for verifying legibility, hairline contrast, and line-height rhythm across English and Arabic layouts.",
     "techLabelSample": "01 / TECHNICAL LABEL — INTER 12PX TRACKED",
     "arH1Sample": "علامات تجارية تسيب أثر",
     "arH2Sample": "تصميم واضح وهوية متكاملة",
@@ -146,7 +147,7 @@
     "arTechLabelSample": "01 / تسمية تقنية — بدون تباعد أحرف",
     "sectionSampleLabel": "01 / SERVICES",
     "sectionSampleTitle": "Built For Attention",
-    "sectionSampleDescription": "Placeholder section summary showing the eyebrow technical label, display heading, and muted supporting copy.",
+    "sectionSampleDescription": "Sample section summary showing the eyebrow technical label, display heading, and muted supporting copy.",
     "btnPrimary": "Primary pill",
     "btnSecondary": "Secondary pill",
     "btnGhost": "Ghost action",
@@ -168,7 +169,7 @@
     "fieldPackageOptionOne": "Launch — 2,500 EGP",
     "fieldPackageOptionTwo": "Presence — 5,000 EGP",
     "fieldMessageLabel": "Project brief",
-    "fieldMessagePlaceholder": "Write placeholder project details...",
+    "fieldMessagePlaceholder": "Write sample project details...",
     "fieldErrorLabel": "Validation error state",
     "fieldErrorHint": "Sample validation feedback for contrast verification.",
     "priceStandardLabel": "Standard format (Western numerals)",

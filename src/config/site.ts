@@ -1,9 +1,20 @@
 import type { AppLocale } from "@/lib/i18n/routing";
 
+export const BUSINESS_LOCATION = {
+  cityEn: "Alexandria",
+  cityAr: "الإسكندرية",
+  regionEn: "Alexandria Governorate",
+  regionAr: "محافظة الإسكندرية",
+  countryEn: "Egypt",
+  countryAr: "مصر",
+  countryCode: "EG",
+} as const;
+
 export interface SiteConfig {
   name: string;
   shortName: string;
   url: string;
+  location: typeof BUSINESS_LOCATION;
   defaultLocale: AppLocale;
   locales: readonly AppLocale[];
   ogImage: string;
@@ -36,6 +47,7 @@ export const siteConfig: SiteConfig = {
   name: "Super Studio EG",
   shortName: "Super Studio",
   url: resolveSiteUrl(),
+  location: BUSINESS_LOCATION,
   defaultLocale: "ar",
   locales: ["ar", "en"],
   ogImage: "/opengraph-image",

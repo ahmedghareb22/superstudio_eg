@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import { siteConfig } from "@/config/site";
+import { BUSINESS_LOCATION, siteConfig } from "@/config/site";
 
-export const alt = siteConfig.name;
+export const alt = `${siteConfig.name} — ${BUSINESS_LOCATION.cityEn}, ${BUSINESS_LOCATION.countryEn}`;
 export const size = {
   width: 1200,
   height: 630,
@@ -9,6 +9,8 @@ export const size = {
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
+  const eyebrowText = `${BUSINESS_LOCATION.cityEn.toUpperCase()}, ${BUSINESS_LOCATION.countryEn.toUpperCase()} · BILINGUAL CREATIVE STUDIO`;
+
   return new ImageResponse(
     <div
       style={{
@@ -55,7 +57,6 @@ export default function OpenGraphImage() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          zIndex: 1,
         }}
       >
         <div
@@ -72,7 +73,7 @@ export default function OpenGraphImage() {
             color: "#9a9a95",
           }}
         >
-          <span>CAIRO · BILINGUAL CREATIVE STUDIO</span>
+          <span>{eyebrowText}</span>
         </div>
 
         <div style={{ display: "flex", gap: "10px" }}>
@@ -116,7 +117,6 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           gap: "20px",
-          zIndex: 1,
         }}
       >
         <div
@@ -146,7 +146,6 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           gap: "18px",
-          zIndex: 1,
         }}
       >
         <div

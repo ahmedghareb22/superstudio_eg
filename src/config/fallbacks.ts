@@ -1,5 +1,5 @@
 import { CONTENT_KEYS } from "@/config/content-keys";
-import { siteConfig } from "@/config/site";
+import { BUSINESS_LOCATION, siteConfig } from "@/config/site";
 import type {
   FaqRecord,
   PackageRecord,
@@ -21,16 +21,16 @@ export const FALLBACK_SITE_SETTINGS: SiteSettingsRecord = {
   instagram_url: "",
   tiktok_url: "",
   youtube_url: "",
-  address_ar: "القاهرة، مصر",
-  address_en: "Cairo, Egypt",
+  address_ar: `${BUSINESS_LOCATION.cityAr}، ${BUSINESS_LOCATION.countryAr}`,
+  address_en: `${BUSINESS_LOCATION.cityEn}, ${BUSINESS_LOCATION.countryEn}`,
   working_hours_ar: "الأحد – الخميس، 10 صباحاً – 6 مساءً",
   working_hours_en: "Sun – Thu, 10 AM – 6 PM",
-  default_seo_title_ar: "Super Studio EG | هوية ومحتوى ومواقع",
-  default_seo_title_en: "Super Studio EG | Brands, Content & Websites",
+  default_seo_title_ar: "Super Studio EG | هوية ومحتوى ومواقع للشركات في الإسكندرية",
+  default_seo_title_en: "Super Studio EG | Branding, Content & Websites in Alexandria",
   default_seo_description_ar:
-    "استوديو إبداعي يساعد الشركات الصغيرة والناشئة في مصر على بناء هوية واضحة ومحتوى احترافي ومواقع سريعة.",
+    "استوديو إبداعي في الإسكندرية يقدّم هوية بصرية ومحتوى سوشيال ميديا وفيديوهات إعلانية ومواقع للشركات الصغيرة والناشئة في مصر.",
   default_seo_description_en:
-    "A creative studio helping Egyptian businesses stand out with clear branding, sharp content, and modern websites.",
+    "Creative studio in Alexandria designing brand identities, social media content, promo videos and websites for small and growing businesses across Egypt.",
   show_whatsapp_button: siteConfig.features.whatsappFloat,
   active: true,
   sort_order: 0,

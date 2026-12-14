@@ -32,7 +32,7 @@
   - **Catalog (`/admin/services`, `/admin/packages`, `/admin/process`, `/admin/faq`):** Full CRUD and drag-free reorder controls, including a live `PackagePreviewCard`.
   - **Projects & GitHub Sync (`/admin/projects`, `/admin/projects/new`, `/admin/projects/[id]`):** Live GitHub repository picker (imports repos as drafts pending cover image & publish), root-first README/media image candidate extraction (skipping nonexistent asset folders), SSRF-safe server image ingestion into the `project-images` bucket, and `/api/github/sync` cron/admin endpoint.
   - **Leads (`/admin/leads`):** Lead pipeline statuses (`new`, `contacted`, `won`, `lost`), notes, and deletion.
-- **SEO, Dynamic Icons & OG Image:** `src/app/icon.tsx` (`48×48` PNG favicon), `src/app/apple-icon.tsx` (`180×180` Apple touch icon, wired in `manifest.ts`), and `src/app/opengraph-image.tsx` (`1200×630` social card) are generated dynamically via `next/og` `ImageResponse` and excluded from i18n routing in `src/proxy.ts`. Search indexing is controlled by `ALLOW_INDEXING` (defaults to `"false"`), outputting `noindex, nofollow`, `Disallow: /` in `/robots.txt`, and an empty `/sitemap.xml`; when enabled, `/sitemap.xml` lists `/` (`ar`) and `/en` with `hreflang` alternates.
+- **SEO, Dynamic Icons & OG Image:** `src/app/icon.tsx` (`48×48` PNG favicon), `src/app/apple-icon.tsx` (`180×180` Apple touch icon, wired in `manifest.ts`), and `src/app/[locale]/opengraph-image.tsx` (`1200×630` Alexandria, Egypt social card) are generated dynamically via `next/og` `ImageResponse` (with `/opengraph-image` rewritten cleanly in `src/proxy.ts`). Search indexing is controlled by `ALLOW_INDEXING` (defaults to `"false"`), outputting `noindex, nofollow`, `Disallow: /` in `/robots.txt`, and an empty `/sitemap.xml`; when enabled, `/sitemap.xml` lists `/` (`ar`) and `/en` with `hreflang` alternates.
 
 ### 2. Tech Stack
 
@@ -75,9 +75,8 @@ super-studio-eg/
     ├── app/
     │   ├── icon.tsx             # Dynamic 48x48 browser favicon via next/og ImageResponse
     │   ├── apple-icon.tsx       # Dynamic 180x180 Apple touch icon via next/og ImageResponse
-    │   ├── opengraph-image.tsx  # Dynamic 1200x630 OpenGraph image via next/og ImageResponse
     │   ├── manifest.ts          # Web app manifest referencing /icon and /apple-icon
-    │   ├── [locale]/            # Localized landing page, localized 404/catch-all, /portfolio/[slug] (404), /design-system
+    │   ├── [locale]/            # Localized landing page, localized opengraph-image.tsx, 404/catch-all, /portfolio/[slug] (404), /design-system
     │   ├── admin/               # Protected admin portal (login + dashboard, leads, projects, packages, services, process, faq, content, settings)
     │   ├── api/                 # Route handlers (/api/health, /api/github/sync, /api/admin/github/candidate)
     │   ├── sitemap.ts           # Localized home sitemap with hreflang (empty when ALLOW_INDEXING != "true")
@@ -126,24 +125,25 @@ Full security rules are documented in [`SECURITY.md`](./SECURITY.md) and [`/docs
 
 Copy `.env.example` to `.env.local` (and configure the same keys in **Vercel → Settings → Environment Variables**):
 
-| Variable                        | Scope                       | Description                                                                                                                                                                                             |
-| ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`          | Public (optional on Vercel) | Canonical site URL; defaults to Vercel deployment URL                                                                                                                                                   |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Public                      | Supabase project URL                                                                                                                                                                                    |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public                      | Supabase anonymous public key                                                                                                                                                                           |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Server only                 | Supabase service-role key (server-only mutations)                                                                                                                                                       |
-| `GITHUB_TOKEN`                  | Server only                 | Fine-grained read-only GitHub PAT                                                                                                                                                                       |
-| `GITHUB_USERNAME`               | Server only                 | GitHub username/org for repository import & sync                                                                                                                                                        |
-| `NOTIFICATION_PROVIDER`         | Server only                 | `"telegram"` (default), `"gmail"`, or `"none"`                                                                                                                                                          |
-| `TELEGRAM_BOT_TOKEN`            | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                                                                                                                                          |
-| `TELEGRAM_CHAT_ID`              | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                                                                                                                                          |
-| `GMAIL_USER`                    | Server only                 | Required when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                             |
-| `GMAIL_APP_PASSWORD`            | Server only                 | Gmail App Password when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                   |
-| `NOTIFICATION_TO_EMAIL`         | Server only                 | Destination email when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                    |
-| `UPSTASH_REDIS_REST_URL`        | Server only                 | **Required in production** (`VERCEL_ENV=production`) for distributed rate limiting; if omitted in production, logs an error and applies a stricter `3 / 10m` per-instance memory cap (`5,000` keys max) |
-| `UPSTASH_REDIS_REST_TOKEN`      | Server only                 | **Required in production** (`VERCEL_ENV=production`); Upstash Redis REST token paired with `UPSTASH_REDIS_REST_URL`                                                                                     |
-| `CRON_SECRET`                   | Server only                 | Bearer secret (min 16 chars) for `/api/github/sync`                                                                                                                                                     |
-| `ALLOW_INDEXING`                | Server only                 | Set `"true"` to allow search indexing; defaults to `"false"` (`noindex`, disallow `/`)                                                                                                                  |
+| Variable                               | Scope                       | Description                                                                                                                                                                                             |
+| -------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                 | Public (optional on Vercel) | Canonical site URL; defaults to Vercel deployment URL                                                                                                                                                   |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public                      | Supabase project URL                                                                                                                                                                                    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Public                      | Supabase anonymous public key                                                                                                                                                                           |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server only                 | Supabase service-role key (server-only mutations)                                                                                                                                                       |
+| `GITHUB_TOKEN`                         | Server only                 | Fine-grained read-only GitHub PAT                                                                                                                                                                       |
+| `GITHUB_USERNAME`                      | Server only                 | GitHub username/org for repository import & sync                                                                                                                                                        |
+| `NOTIFICATION_PROVIDER`                | Server only                 | `"telegram"` (default), `"gmail"`, or `"none"`                                                                                                                                                          |
+| `TELEGRAM_BOT_TOKEN`                   | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                                                                                                                                          |
+| `TELEGRAM_CHAT_ID`                     | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                                                                                                                                          |
+| `GMAIL_USER`                           | Server only                 | Required when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                             |
+| `GMAIL_APP_PASSWORD`                   | Server only                 | Gmail App Password when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                   |
+| `NOTIFICATION_TO_EMAIL`                | Server only                 | Destination email when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                    |
+| `UPSTASH_REDIS_REST_URL`               | Server only                 | **Required in production** (`VERCEL_ENV=production`) for distributed rate limiting; if omitted in production, logs an error and applies a stricter `3 / 10m` per-instance memory cap (`5,000` keys max) |
+| `UPSTASH_REDIS_REST_TOKEN`             | Server only                 | **Required in production** (`VERCEL_ENV=production`); Upstash Redis REST token paired with `UPSTASH_REDIS_REST_URL`                                                                                     |
+| `CRON_SECRET`                          | Server only                 | Bearer secret (min 16 chars) for `/api/github/sync`                                                                                                                                                     |
+| `ALLOW_INDEXING`                       | Server only                 | Set `"true"` to allow search indexing; defaults to `"false"` (`noindex`, disallow `/`)                                                                                                                  |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Public (optional)           | Optional Google Search Console verification token (omitted when empty)                                                                                                                                  |
 
 ### 6. Getting Started & Scripts
 
@@ -182,7 +182,7 @@ npm run build         # Build production bundle
   - إدارة الخدمات والباقات وخطوات العمل والأسئلة الشائعة (`/admin/services`، `/admin/packages`، `/admin/process`، `/admin/faq`).
   - **إدارة المشاريع وتكامل GitHub (`/admin/projects`):** استيراد المستودعات كمسودات لحين إضافة الغلاف والنشر، واستخراج صور المعاينة بأمان (SSRF-safe) بفحص المجلد الرئيسي أولاً، والرفع إلى حاوية التخزين `project-images`، والمزامنة عبر `/api/github/sync`.
   - إدارة طلبات العملاء (`/admin/leads`).
-- **SEO وأيقونات المتصفح وصورة OpenGraph الديناميكية:** يولّد التطبيق أيقونة المتصفح (`src/app/icon.tsx` بمقاس `48×48`) وأيقونة Apple (`src/app/apple-icon.tsx` بمقاس `180×180` المرتبطة بـ `manifest.ts`) وصورة المشاركة الاجتماعية (`src/app/opengraph-image.tsx`) تلقائياً عبر `next/og` مع استثنائها من توجيه اللغات. التحكم في الفهرسة يتم عبر `ALLOW_INDEXING` (الافتراضي `"false"` لمنع الفهرسة أثناء التجهيز)، وعند التفعيل يعرض `/sitemap.xml` روابط الصفحة الرئيسية بالعربية (`/`) والإنجليزية (`/en`) مع روابط `hreflang`.
+- **SEO وأيقونات المتصفح وصورة OpenGraph الديناميكية:** يولّد التطبيق أيقونة المتصفح (`src/app/icon.tsx` بمقاس `48×48`) وأيقونة Apple (`src/app/apple-icon.tsx` بمقاس `180×180` المرتبطة بـ `manifest.ts`) وصورة المشاركة الاجتماعية الخاصة بالإسكندرية (`src/app/[locale]/opengraph-image.tsx`) تلقائياً عبر `next/og`. التحكم في الفهرسة يتم عبر `ALLOW_INDEXING` (الافتراضي `"false"` لمنع الفهرسة أثناء التجهيز)، وعند التفعيل يعرض `/sitemap.xml` روابط الصفحة الرئيسية بالعربية (`/`) والإنجليزية (`/en`) مع روابط `hreflang`.
 
 ### 2. التقنيات المستخدمة
 
@@ -222,7 +222,7 @@ npm run build         # Build production bundle
 
 انسخ `.env.example` إلى `.env.local` (وأضف نفس القيم في **Vercel → Settings → Environment Variables**):
 
-- **متغيرات عامة:** `NEXT_PUBLIC_SITE_URL`، `NEXT_PUBLIC_SUPABASE_URL`، `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- **متغيرات عامة:** `NEXT_PUBLIC_SITE_URL`، `NEXT_PUBLIC_SUPABASE_URL`، `NEXT_PUBLIC_SUPABASE_ANON_KEY`، واختيارياً `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`.
 - **متغيرات الخادم فقط:** `SUPABASE_SERVICE_ROLE_KEY`، `GITHUB_TOKEN`، `GITHUB_USERNAME`، `UPSTASH_REDIS_REST_URL` و`UPSTASH_REDIS_REST_TOKEN` (مطلوبان في الإنتاج `VERCEL_ENV=production` لمنع تجاوز حد الطلبات عبر الخوادم؛ وعند غيابهما يتم تسجيل خطأ وتطبيق حد احتياطي أشد صرامة `3` طلبات كل `10` دقائق بحد أقصى `5,000` مفتاح في الذاكرة)، `CRON_SECRET`.
 - **التحكم في الفهرسة:** `ALLOW_INDEXING` (الافتراضي `"false"`؛ اضبطه على `"true"` عند الإطلاق للسماح لمحركات البحث بالفهرسة).
 - **الإشعارات (عبر `NOTIFICATION_PROVIDER`):**

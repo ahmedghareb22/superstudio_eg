@@ -27,7 +27,7 @@ export async function Footer() {
   const aboutEntry = contentMap["footer.about"];
   const aboutText =
     pickLocalizedText(aboutEntry?.valueAr, aboutEntry?.valueEn, locale) ||
-    tFooter("taglinePlaceholder");
+    tFooter("aboutFallback");
 
   const phone = settings.phone.trim();
   const contactEmail = settings.contact_email.trim();

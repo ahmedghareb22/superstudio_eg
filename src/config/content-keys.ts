@@ -1,3 +1,5 @@
+import { BUSINESS_LOCATION } from "@/config/site";
+
 export interface ContentKeyDefinition {
   key: string;
   labelAr: string;
@@ -8,6 +10,13 @@ export interface ContentKeyDefinition {
 }
 
 export const CONTENT_KEYS: readonly ContentKeyDefinition[] = [
+  {
+    key: "home.hero.heading",
+    labelAr: "الوصف الدلالي للعنوان الرئيسي (SEO / قارئات الشاشة)",
+    labelEn: "Hero H1 accessible description (SEO & Screen Readers)",
+    defaultAr: `وكالة إبداعية في ${BUSINESS_LOCATION.cityAr} للهوية والمحتوى والمواقع`,
+    defaultEn: `Creative studio in ${BUSINESS_LOCATION.cityEn} for branding, content and websites`,
+  },
   {
     key: "home.hero.tagline",
     labelAr: "الوصف الرئيسي في الواجهة (Hero Tagline)",
@@ -167,10 +176,8 @@ export const CONTENT_KEYS: readonly ContentKeyDefinition[] = [
     key: "footer.about",
     labelAr: "نبذة الفوتر",
     labelEn: "Footer about text",
-    defaultAr:
-      "استوديو إبداعي في مصر نصمم هويات بصرية، محتوى سوشيال ميديا، فيديوهات إعلانية، ومواقع إلكترونية عملية.",
-    defaultEn:
-      "Creative studio in Egypt crafting brand identities, social content, promo videos, and practical websites.",
+    defaultAr: `استوديو إبداعي في ${BUSINESS_LOCATION.cityAr} نصمم هويات بصرية، محتوى سوشيال ميديا، فيديوهات إعلانية، ومواقع إلكترونية عملية للشركات في ${BUSINESS_LOCATION.countryAr}.`,
+    defaultEn: `Creative studio in ${BUSINESS_LOCATION.cityEn} crafting brand identities, social content, promo videos, and practical websites for businesses across ${BUSINESS_LOCATION.countryEn}.`,
     multiline: true,
   },
 ] as const;

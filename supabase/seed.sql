@@ -33,14 +33,14 @@ VALUES (
   '',
   '',
   '',
-  'القاهرة، مصر',
-  'Cairo, Egypt',
+  'الإسكندرية، مصر',
+  'Alexandria, Egypt',
   'الأحد – الخميس، 10 صباحاً – 6 مساءً',
   'Sun – Thu, 10 AM – 6 PM',
-  'Super Studio EG | هوية ومحتوى ومواقع',
-  'Super Studio EG | Brands, Content & Websites',
-  'استوديو إبداعي يساعد الشركات الصغيرة والناشئة في مصر على بناء هوية واضحة ومحتوى احترافي ومواقع سريعة.',
-  'A creative studio helping Egyptian businesses stand out with clear branding, sharp content, and modern websites.',
+  'Super Studio EG | هوية ومحتوى ومواقع للشركات في الإسكندرية',
+  'Super Studio EG | Branding, Content & Websites in Alexandria',
+  'استوديو إبداعي في الإسكندرية يقدّم هوية بصرية ومحتوى سوشيال ميديا وفيديوهات إعلانية ومواقع للشركات الصغيرة والناشئة في مصر.',
+  'Creative studio in Alexandria designing brand identities, social media content, promo videos and websites for small and growing businesses across Egypt.',
   true
 )
 ON CONFLICT (singleton) DO NOTHING;
@@ -48,16 +48,17 @@ ON CONFLICT (singleton) DO NOTHING;
 -- 2. Registered site_content keys
 INSERT INTO public.site_content (key, value_ar, value_en, sort_order)
 VALUES
-  ('home.hero.tagline', 'هوية ومحتوى ومواقع لأي بيزنس عايز يتشاف.', 'Brands, content and websites for businesses that want to be noticed.', 1),
-  ('home.hero.cta', 'ابدأ مشروعك', 'Start your project', 2),
-  ('home.hero.browse', 'شوف شغلنا', 'Browse our work', 3),
-  ('home.hero.hint', 'حرّك الماوس', 'Move your cursor', 4),
-  ('home.services.title', 'كل اللي محتاجه عشان مشروعك يبان صح', 'Everything your business needs to look unforgettable', 5),
-  ('home.packages.title', 'باقات واضحة تناسب مرحلة شغلك', 'Clear packages built for where you are now', 6),
-  ('home.process.title', 'إزاي بنشتغل معاك خطوة بخطوة', 'How we take your project from idea to launch', 7),
-  ('home.faq.title', 'أسئلة بتتكرر قبل ما تبدأ', 'Questions clients ask before starting', 8),
-  ('home.cta.title', 'جاهز تبدأ مشروعك الجديد؟', 'Ready to launch your next chapter?', 9),
-  ('footer.about', 'استوديو إبداعي في مصر نصمم هويات بصرية، محتوى سوشيال ميديا، فيديوهات إعلانية، ومواقع إلكترونية عملية.', 'Creative studio in Egypt crafting brand identities, social content, promo videos, and practical websites.', 10)
+  ('home.hero.heading', 'وكالة إبداعية في الإسكندرية للهوية والمحتوى والمواقع', 'Creative studio in Alexandria for branding, content and websites', 1),
+  ('home.hero.tagline', 'هوية ومحتوى ومواقع لأي بيزنس عايز يتشاف.', 'Brands, content and websites for businesses that want to be noticed.', 2),
+  ('home.hero.cta', 'ابدأ مشروعك', 'Start your project', 3),
+  ('home.hero.browse', 'شوف شغلنا', 'Browse our work', 4),
+  ('home.hero.hint', 'حرّك الماوس', 'Move your cursor', 5),
+  ('home.services.title', 'كل اللي محتاجه عشان مشروعك يبان صح', 'Everything your business needs to look unforgettable', 6),
+  ('home.packages.title', 'باقات واضحة تناسب مرحلة شغلك', 'Clear packages built for where you are now', 7),
+  ('home.process.title', 'إزاي بنشتغل معاك خطوة بخطوة', 'How we take your project from idea to launch', 8),
+  ('home.faq.title', 'أسئلة بتتكرر قبل ما تبدأ', 'Questions clients ask before starting', 9),
+  ('home.cta.title', 'جاهز تبدأ مشروعك الجديد؟', 'Ready to launch your next chapter?', 10),
+  ('footer.about', 'استوديو إبداعي في الإسكندرية نصمم هويات بصرية، محتوى سوشيال ميديا، فيديوهات إعلانية، ومواقع إلكترونية عملية للشركات في مصر.', 'Creative studio in Alexandria crafting brand identities, social content, promo videos, and practical websites for businesses across Egypt.', 11)
 ON CONFLICT (key) DO NOTHING;
 
 -- 3. Services (4)

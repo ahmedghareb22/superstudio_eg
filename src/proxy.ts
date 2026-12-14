@@ -99,6 +99,16 @@ export function proxy(request: NextRequest): NextResponse {
     return response;
   }
 
+  if (pathname === "/opengraph-image" || pathname === "/opengraph-image/") {
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = "/ar/opengraph-image";
+    return applySecurityHeaders(
+      NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } }),
+      nonce,
+      securityHeaders
+    );
+  }
+
   const intlRequest = new NextRequest(request, { headers: requestHeaders });
   const response = handleI18nRouting(intlRequest);
   return applySecurityHeaders(response, nonce, securityHeaders);
@@ -106,6 +116,6 @@ export function proxy(request: NextRequest): NextResponse {
 
 export const config = {
   matcher: [
-    "/((?!_next/|favicon.ico|icon|apple-icon|opengraph-image|twitter-image|.*\\..*).*)",
+    "/((?!_next/|favicon.ico|icon|apple-icon|(?:ar|en)/opengraph-image|(?:ar|en)/twitter-image|.*\\..*).*)",
   ],
 };

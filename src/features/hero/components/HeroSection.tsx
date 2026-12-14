@@ -14,6 +14,7 @@ export async function HeroSection() {
     getLocale(),
     getTranslations("hero"),
     getSiteContent([
+      "home.hero.heading",
       "home.hero.tagline",
       "home.hero.cta",
       "home.hero.browse",
@@ -24,13 +25,19 @@ export async function HeroSection() {
   const locale: AppLocale = rawLocale === "en" ? "en" : "ar";
 
   const readHeroText = (
-    key: "home.hero.tagline" | "home.hero.cta" | "home.hero.browse" | "home.hero.hint",
-    fallbackKey: "tagline" | "cta" | "browse" | "hint"
+    key:
+      | "home.hero.heading"
+      | "home.hero.tagline"
+      | "home.hero.cta"
+      | "home.hero.browse"
+      | "home.hero.hint",
+    fallbackKey: "heading" | "tagline" | "cta" | "browse" | "hint"
   ): string => {
     const entry = contentMap[key];
     return pickLocalizedText(entry?.valueAr, entry?.valueEn, locale) || t(fallbackKey);
   };
 
+  const headingSummary = readHeroText("home.hero.heading", "heading");
   const tagline = readHeroText("home.hero.tagline", "tagline");
   const cta = readHeroText("home.hero.cta", "cta");
   const browse = readHeroText("home.hero.browse", "browse");
@@ -44,6 +51,9 @@ export async function HeroSection() {
       >
         <h1 data-hero-wordmark className="hero-wordmark">
           {HERO_CONFIG.wordmarkWide[0]}
+          {headingSummary ? (
+            <span className="sr-only">{` — ${headingSummary}`}</span>
+          ) : null}
         </h1>
         <LiquidHeroLoader />
       </div>

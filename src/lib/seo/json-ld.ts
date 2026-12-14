@@ -1,3 +1,4 @@
+import { BUSINESS_LOCATION } from "@/config/site";
 import {
   pickLocalizedText,
   type FaqRecord,
@@ -8,7 +9,7 @@ import { sanitizeHttpUrl } from "@/lib/security/sanitize";
 
 export interface JsonLdDocument {
   "@context": "https://schema.org";
-  "@type": string;
+  "@type": string | readonly string[];
   [key: string]: unknown;
 }
 
@@ -27,9 +28,25 @@ export function buildOrganizationJsonLd(
 
   const doc: JsonLdDocument = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "ProfessionalService"],
     name: settings.brand_name,
     url: siteUrl,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: BUSINESS_LOCATION.cityEn,
+      addressRegion: BUSINESS_LOCATION.regionEn,
+      addressCountry: BUSINESS_LOCATION.countryCode,
+    },
+    areaServed: [
+      {
+        "@type": "City",
+        name: BUSINESS_LOCATION.cityEn,
+      },
+      {
+        "@type": "Country",
+        name: BUSINESS_LOCATION.countryEn,
+      },
+    ],
   };
 
   if (settings.contact_email.trim()) {
