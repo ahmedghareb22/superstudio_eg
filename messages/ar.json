@@ -14,6 +14,12 @@
     "whatsappCta": "تواصل عبر واتساب",
     "whatsappGreeting": "أهلاً بكم، أود الاستفسار عن مشروع."
   },
+  "loading": {
+    "initialLabel": "جاري تجهيز التجربة",
+    "transitionLabel": "جاري الانتقال",
+    "readyLabel": "جاهز",
+    "ariaLabel": "جاري تحميل الصفحة"
+  },
   "nav": {
     "home": "الرئيسية",
     "services": "الخدمات",

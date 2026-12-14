@@ -14,6 +14,12 @@
     "whatsappCta": "Chat on WhatsApp",
     "whatsappGreeting": "Hello, I would like to inquire about a project."
   },
+  "loading": {
+    "initialLabel": "Preparing the studio",
+    "transitionLabel": "Switching view",
+    "readyLabel": "Ready",
+    "ariaLabel": "Loading page"
+  },
   "nav": {
     "home": "Home",
     "services": "Services",

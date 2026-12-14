@@ -9,6 +9,7 @@ import { Header } from "@/components/layout/Header";
 import { SkipToContent } from "@/components/layout/SkipToContent";
 import { FloatingWhatsApp } from "@/components/shared/FloatingWhatsApp";
 import { LiquidCursor } from "@/components/shared/LiquidCursor";
+import { PageLoaderController } from "@/components/shared/PageLoaderController";
 import { siteConfig } from "@/config/site";
 import "@/features/hero/hero.css";
 import { SmoothScrollProvider } from "@/features/motion/SmoothScrollProvider";
@@ -93,13 +94,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <div aria-hidden="true" className="ink-grain" />
         <NextIntlClientProvider messages={messages}>
           <SmoothScrollProvider>
-            <SkipToContent />
-            <Header />
-            <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </div>
-            <Footer />
-            <FloatingWhatsApp />
+            <PageLoaderController>
+              <SkipToContent />
+              <Header />
+              <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                {children}
+              </div>
+              <Footer />
+              <FloatingWhatsApp />
+            </PageLoaderController>
           </SmoothScrollProvider>
         </NextIntlClientProvider>
         <LiquidCursor />

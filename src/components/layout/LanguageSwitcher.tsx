@@ -2,6 +2,7 @@
 
 import { Globe } from "lucide-react";
 import { useLocale } from "next-intl";
+import { usePageTransition } from "@/components/shared/PageLoaderController";
 import { Button } from "@/components/ui/button";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n/routing";
@@ -15,10 +16,12 @@ export function LanguageSwitcher({ label, ariaLabel }: LanguageSwitcherProps) {
   const locale = useLocale() as AppLocale;
   const pathname = usePathname();
   const router = useRouter();
+  const { startTransition } = usePageTransition();
 
   const nextLocale: AppLocale = locale === "ar" ? "en" : "ar";
 
   function handleSwitch() {
+    startTransition();
     router.replace(pathname, { locale: nextLocale });
   }
 
