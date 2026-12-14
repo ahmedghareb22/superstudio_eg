@@ -2,32 +2,74 @@ import "server-only";
 import { headers } from "next/headers";
 import { siteConfig } from "@/config/site";
 
-export async function verifySameOrigin(): Promise<boolean> {
-  const reqHeaders = await headers();
-  const origin = reqHeaders.get("origin");
-  if (!origin) {
-    return true;
-  }
+function buildAllowedHosts(reqHeaders: Headers): Set<string> {
+  const allowed = new Set<string>();
 
-  const rawForwardedHost = reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host");
-  const forwardedHost = rawForwardedHost?.split(",")[0]?.trim().toLowerCase();
+  const addHostHeader = (raw: string | null) => {
+    if (!raw) return;
+    for (const part of raw.split(",")) {
+      const normalized = part.trim().toLowerCase();
+      if (normalized) {
+        allowed.add(normalized);
+      }
+    }
+  };
 
+  addHostHeader(reqHeaders.get("x-forwarded-host"));
+  addHostHeader(reqHeaders.get("host"));
+
+  const addUrlHost = (rawUrl?: string) => {
+    const trimmed = rawUrl?.trim();
+    if (!trimmed) return;
+    try {
+      allowed.add(new URL(trimmed).host.toLowerCase());
+    } catch {
+      // Ignore malformed configured URLs
+    }
+  };
+
+  addUrlHost(process.env.APP_URL);
+  addUrlHost(siteConfig.url);
+
+  return allowed;
+}
+
+function matchesAllowedHost(headerUrl: string, allowedHosts: Set<string>): boolean {
   try {
-    const originHost = new URL(origin).host.toLowerCase();
-    if (forwardedHost && originHost === forwardedHost) {
-      return true;
+    const parsed = new URL(headerUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
     }
-
-    const appUrl = process.env.APP_URL?.trim();
-    if (appUrl && originHost === new URL(appUrl).host.toLowerCase()) {
-      return true;
-    }
-
-    const configuredHost = new URL(siteConfig.url).host.toLowerCase();
-    return originHost === configuredHost;
+    return allowedHosts.has(parsed.host.toLowerCase());
   } catch {
     return false;
   }
+}
+
+export async function verifySameOrigin(): Promise<boolean> {
+  const reqHeaders = await headers();
+  const allowedHosts = buildAllowedHosts(reqHeaders);
+
+  const origin = reqHeaders.get("origin")?.trim();
+  if (origin) {
+    if (matchesAllowedHost(origin, allowedHosts)) {
+      return true;
+    }
+    console.warn("Rejected request: Origin host mismatch.");
+    return false;
+  }
+
+  const referer = reqHeaders.get("referer")?.trim();
+  if (referer) {
+    if (matchesAllowedHost(referer, allowedHosts)) {
+      return true;
+    }
+    console.warn("Rejected request: Referer host mismatch.");
+    return false;
+  }
+
+  console.warn("Rejected state-changing request: missing Origin and Referer headers.");
+  return false;
 }
 
 export async function getClientIp(): Promise<string> {

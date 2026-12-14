@@ -225,6 +225,9 @@ export async function signInAdminAction(
 
 export async function signOutAction(): Promise<void> {
   await requireAdmin();
+  if (!(await verifySameOrigin())) {
+    redirect("/admin");
+  }
   try {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut();

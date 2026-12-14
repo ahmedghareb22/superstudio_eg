@@ -10,6 +10,7 @@ import {
 import { REPO_FULL_NAME_REGEX } from "@/features/portfolio/schema";
 import { CONTENT_TAGS } from "@/lib/cache/tags";
 import { getCronSecretEnv, hasGitHubEnv, hasSupabaseAdminEnv } from "@/lib/env";
+import { verifySameOrigin } from "@/lib/security/request";
 import { constantTimeEqual } from "@/lib/security/sanitize";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -30,11 +31,15 @@ function hasValidCronBearer(request: NextRequest): boolean {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const adminSession = await getOptionalAdminSession();
   const cronAuthorized = hasValidCronBearer(request);
-
-  if (!adminSession && !cronAuthorized) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  if (!cronAuthorized) {
+    const adminSession = await getOptionalAdminSession();
+    if (!adminSession) {
+      return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    }
+    if (!(await verifySameOrigin())) {
+      return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
   }
 
   if (!hasGitHubEnv() || !hasSupabaseAdminEnv()) {

@@ -24,7 +24,7 @@
   - **Process (`#process`):** 4-step workflow from brief to launch.
   - **Projects (`#work`):** Featured-first bento grid of published projects with SSRF-validated images, tags, and a neutral empty state when zero projects are published.
   - **FAQ (`#faq`):** Accessible single-open accordion plus auto-generated `FAQPage` JSON-LD schema.
-  - **Order Form & Contact (`#contact`):** Server Action (`submitContactAction`) with shared Zod validation, Egyptian mobile normalization (`+20XXXXXXXXXX`), shared `verifySameOrigin()` origin check, off-screen screen-reader-silent honeypot, IP rate limiting (Upstash Redis with safe in-memory fallback), 10-minute duplicate guard, Supabase `leads` persistence, short privacy notice below the form, and best-effort Telegram/Gmail notifications.
+  - **Order Form & Contact (`#contact`):** Server Action (`submitContactAction`) with shared Zod validation, Egyptian mobile normalization (`+20XXXXXXXXXX`), shared `verifySameOrigin()` origin check, off-screen screen-reader-silent honeypot, IP rate limiting (Upstash Redis required in production, with a stricter in-memory fallback if misconfigured), 10-minute duplicate guard, Supabase `leads` persistence via `service_role`, short privacy notice below the form, and best-effort Telegram/Gmail notifications.
   - **Route Redirects & 404 Handling:** Legacy sub-route URLs (`/services`, `/packages`, `/portfolio`, `/contact`, `/about`) redirect (`307`, non-permanent) in `src/proxy.ts` to their corresponding home anchors (or `/` for `/about`). `/portfolio/[slug]` renders localized `notFound()` until project detail pages are built.
 - **Admin CMS Portal (`/admin` & `/admin/login`):** Protected management portal guarded by `requireAdmin()` across every layout, page, Server Action, and admin query, with immediate cache tag and public route invalidation (`updateTag` + `revalidatePath` for `/`, `/ar`, and `/en`). Includes canonical redirects in `src/proxy.ts` for `/en/admin`, `/ar/admin`, and case variants (`/Admin` → `/admin`):
   - **Login Experience (`/admin/login`):** Email/password authentication with password visibility toggle (`Eye` / `EyeOff`), preview/dev-only diagnostics panel, and strict production cookies (`HttpOnly`, `Secure`, `SameSite=Lax`).
@@ -107,6 +107,7 @@ Full security rules are documented in [`SECURITY.md`](./SECURITY.md) and [`/docs
      - `0001_initial_schema.sql` through `0004_projects_phase3.sql` (tables, RLS policies, and `project-images` bucket)
      - `0005_drop_legacy_portfolio_bucket.sql` (safely removes the legacy `portfolio` storage bucket and its policies only if empty)
      - `0005_grants.sql` (least-privilege `GRANT`s on all `public` tables and `EXECUTE` on `public.is_admin()`; if using Supabase CLI instead of SQL Editor, rename to `0006_grants.sql` so version prefixes stay unique)
+     - `0006_websites_package_type.sql` and `0007_leads_lockdown.sql` (adds websites package type and revokes direct `anon`/`authenticated` `INSERT` on `public.leads` so leads are created only by the server-side `service_role` client, plus safe `NOT VALID` length `CHECK` constraints)
   2. Run `supabase/seed.sql` to populate default services, packages, process steps, FAQs, site content, and empty `site_settings` contact defaults.
   3. Create your admin account in **Supabase → Authentication → Users** (enable **Auto Confirm User**), then grant admin access in `public.admin_profiles`:
      ```sql
@@ -117,7 +118,7 @@ Full security rules are documented in [`SECURITY.md`](./SECURITY.md) and [`/docs
      ON CONFLICT (user_id) DO UPDATE SET role = EXCLUDED.role;
      ```
 - **`project-images` storage bucket:** Public read, 5 MiB limit, strict image MIME allowlist, admin-only writes, and SSRF-protected server image imports.
-- **Row-Level Security (RLS) & Role Grants:** Enabled across all tables with deny-by-default policies paired with explicit least-privilege role grants (`0005_grants.sql`): `anon` receives `SELECT` only on public content tables (`projects`, `packages`, `site_settings`, `site_content`, `services`, `process_steps`, `faqs`) and `INSERT` only on `leads`; `authenticated` receives table CRUD privileges where RLS applies (`projects`, `packages`, `site_settings`, `site_content`, `services`, `process_steps`, `faqs`, `leads`) and `SELECT` only on `admin_profiles` (never `INSERT`/`UPDATE`/`DELETE`); `service_role` receives full privileges; and `EXECUTE` on `public.is_admin()` is granted to `anon`, `authenticated`, and `service_role`.
+- **Row-Level Security (RLS) & Role Grants:** Enabled across all tables with deny-by-default policies paired with explicit least-privilege role grants (`0005_grants.sql` + `0007_leads_lockdown.sql`): `anon` receives `SELECT` only on public content tables (`projects`, `packages`, `site_settings`, `site_content`, `services`, `process_steps`, `faqs`) and no write access on `leads`; `authenticated` receives table CRUD privileges where RLS applies (`projects`, `packages`, `site_settings`, `site_content`, `services`, `process_steps`, `faqs`), admin-only `SELECT`/`UPDATE`/`DELETE` on `leads`, and `SELECT` only on `admin_profiles` (never `INSERT`/`UPDATE`/`DELETE`); `service_role` receives full privileges (and inserts new leads); and `EXECUTE` on `public.is_admin()` is granted to `anon`, `authenticated`, and `service_role`.
 - **Authentication:** Every `/admin` page, Server Action, and admin API route independently enforces `requireAdmin()`.
 - **Production CSP & Transport Security:** In production (`VERCEL_ENV === "production"` or `NODE_ENV === "production"`), preview relaxations are disabled and the app strictly sends nonce-based `script-src`, `frame-ancestors 'none'`, and `X-Frame-Options: DENY`. Form actions and handlers enforce Zod boundary validation, shared `verifySameOrigin()`, honeypot, sliding-window rate limiting, HTML/CRLF escaping, masked PII logs, and constant-time comparison for `CRON_SECRET`.
 
@@ -125,24 +126,24 @@ Full security rules are documented in [`SECURITY.md`](./SECURITY.md) and [`/docs
 
 Copy `.env.example` to `.env.local` (and configure the same keys in **Vercel → Settings → Environment Variables**):
 
-| Variable                        | Scope                       | Description                                                                            |
-| ------------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`          | Public (optional on Vercel) | Canonical site URL; defaults to Vercel deployment URL                                  |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Public                      | Supabase project URL                                                                   |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public                      | Supabase anonymous public key                                                          |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Server only                 | Supabase service-role key (server-only mutations)                                      |
-| `GITHUB_TOKEN`                  | Server only                 | Fine-grained read-only GitHub PAT                                                      |
-| `GITHUB_USERNAME`               | Server only                 | GitHub username/org for repository import & sync                                       |
-| `NOTIFICATION_PROVIDER`         | Server only                 | `"telegram"` (default), `"gmail"`, or `"none"`                                         |
-| `TELEGRAM_BOT_TOKEN`            | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                         |
-| `TELEGRAM_CHAT_ID`              | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                         |
-| `GMAIL_USER`                    | Server only                 | Required when `NOTIFICATION_PROVIDER=gmail`                                            |
-| `GMAIL_APP_PASSWORD`            | Server only                 | Gmail App Password when `NOTIFICATION_PROVIDER=gmail`                                  |
-| `NOTIFICATION_TO_EMAIL`         | Server only                 | Destination email when `NOTIFICATION_PROVIDER=gmail`                                   |
-| `UPSTASH_REDIS_REST_URL`        | Server only                 | Upstash Redis REST URL (falls back safely in memory if omitted)                        |
-| `UPSTASH_REDIS_REST_TOKEN`      | Server only                 | Upstash Redis REST token                                                               |
-| `CRON_SECRET`                   | Server only                 | Bearer secret (min 16 chars) for `/api/github/sync`                                    |
-| `ALLOW_INDEXING`                | Server only                 | Set `"true"` to allow search indexing; defaults to `"false"` (`noindex`, disallow `/`) |
+| Variable                        | Scope                       | Description                                                                                                                                                                                             |
+| ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`          | Public (optional on Vercel) | Canonical site URL; defaults to Vercel deployment URL                                                                                                                                                   |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Public                      | Supabase project URL                                                                                                                                                                                    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public                      | Supabase anonymous public key                                                                                                                                                                           |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Server only                 | Supabase service-role key (server-only mutations)                                                                                                                                                       |
+| `GITHUB_TOKEN`                  | Server only                 | Fine-grained read-only GitHub PAT                                                                                                                                                                       |
+| `GITHUB_USERNAME`               | Server only                 | GitHub username/org for repository import & sync                                                                                                                                                        |
+| `NOTIFICATION_PROVIDER`         | Server only                 | `"telegram"` (default), `"gmail"`, or `"none"`                                                                                                                                                          |
+| `TELEGRAM_BOT_TOKEN`            | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                                                                                                                                          |
+| `TELEGRAM_CHAT_ID`              | Server only                 | Required when `NOTIFICATION_PROVIDER=telegram`                                                                                                                                                          |
+| `GMAIL_USER`                    | Server only                 | Required when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                             |
+| `GMAIL_APP_PASSWORD`            | Server only                 | Gmail App Password when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                   |
+| `NOTIFICATION_TO_EMAIL`         | Server only                 | Destination email when `NOTIFICATION_PROVIDER=gmail`                                                                                                                                                    |
+| `UPSTASH_REDIS_REST_URL`        | Server only                 | **Required in production** (`VERCEL_ENV=production`) for distributed rate limiting; if omitted in production, logs an error and applies a stricter `3 / 10m` per-instance memory cap (`5,000` keys max) |
+| `UPSTASH_REDIS_REST_TOKEN`      | Server only                 | **Required in production** (`VERCEL_ENV=production`); Upstash Redis REST token paired with `UPSTASH_REDIS_REST_URL`                                                                                     |
+| `CRON_SECRET`                   | Server only                 | Bearer secret (min 16 chars) for `/api/github/sync`                                                                                                                                                     |
+| `ALLOW_INDEXING`                | Server only                 | Set `"true"` to allow search indexing; defaults to `"false"` (`noindex`, disallow `/`)                                                                                                                  |
 
 ### 6. Getting Started & Scripts
 
@@ -173,7 +174,7 @@ npm run build         # Build production bundle
   - **خطوات العمل (`#process`):** 4 خطوات متسلسلة من الفكرة حتى الإطلاق.
   - **الأعمال (`#work`):** شبكة مشاريع منشورة، مع حالة انتظار محايدة وواضحة عند عدم نشر مشاريع بعد.
   - **الأسئلة الشائعة (`#faq`):** قائمة قابلة للطي متوافقة مع قارئات الشاشة ولوحة المفاتيح مع بيانات منظمة `FAQPage JSON-LD`.
-  - **نموذج الطلب والتواصل (`#contact`):** Server Action (`submitContactAction`) مع تحقق مشترك عبر Zod، وتوحيد أرقام الهواتف المصرية، والتحقق المشترك من المصدر `verifySameOrigin()`، وحقل Honeypot مخفي عن الشاشة وقارئات الشاشة، وحماية من الإغراق (Upstash Redis مع بديل محلي تلقائي)، وإشعار خصوصية مختصر أسفل النموذج، وحفظ الطلبات في Supabase ثم إرسال إشعار عبر Telegram أو Gmail.
+  - **نموذج الطلب والتواصل (`#contact`):** Server Action (`submitContactAction`) مع تحقق مشترك عبر Zod، وتوحيد أرقام الهواتف المصرية، والتحقق المشترك من المصدر `verifySameOrigin()`، وحقل Honeypot مخفي عن الشاشة وقارئات الشاشة، وحماية من الإغراق (Upstash Redis مطلوب في الإنتاج مع بديل احتياطي أشد صرامة في الذاكرة)، وإشعار خصوصية مختصر أسفل النموذج، وحفظ الطلبات في Supabase عبر `service_role` ثم إرسال إشعار عبر Telegram أو Gmail.
   - **التوجيهات وصفحة 404:** المسارات الفرعية السابقة (`/services`، `/packages`، `/portfolio`، `/contact`، `/about`) يتم توجيهها مؤقتاً (`307`) في `src/proxy.ts` إلى أقسام الصفحة الرئيسية المطابقة (أو `/` لـ `/about`)، بينما يرجع `/portfolio/[slug]` صفحة `notFound()` إلى أن يتم بناء صفحات التفاصيل.
 - **لوحة التحكم (`/admin` و`/admin/login`):** بوابة إدارة محمية بالكامل بـ `requireAdmin()` مع تحديث فوري للكاش ومسارات الصفحة الرئيسية (`/`, `/ar`, `/en`) عند الحفظ، وتوجيه تلقائي في `src/proxy.ts` لأي صيغة مثل `/en/admin` أو `/ar/admin` أو `/Admin` إلى `/admin`:
   - **شاشة تسجيل الدخول (`/admin/login`):** دخول بالبريد الإلكتروني وكلمة المرور مع زر إظهار/إخفاء كلمة المرور، ولوحة تشخيص أخطاء جانبية تعمل في التطوير المحلي فقط وتُخفى تلقائياً في الإنتاج.
@@ -205,7 +206,8 @@ npm run build         # Build production bundle
 1. نفّذ ملفات التهجير بالترتيب في **Supabase SQL Editor**:
    - `0001_initial_schema.sql` حتى `0004_projects_phase3.sql`
    - `0005_drop_legacy_portfolio_bucket.sql` (يحذف حاوية `portfolio` القديمة بأمان فقط إذا كانت فارغة)
-   - `0005_grants.sql` (يضبط صلاحيات الجداول `GRANT` بأقل امتيازات ممكنة: `anon` للقراءة فقط من جداول المحتوى العام والإضافة فقط في `leads`، و`authenticated` بصلاحيات الجداول مع `SELECT` فقط على `admin_profiles` بدون تعديل/حذف/إضافة، و`service_role` بكامل الصلاحيات، بالإضافة إلى `EXECUTE` على `public.is_admin()` لـ `anon` و`authenticated`؛ عند استخدام Supabase CLI يُنصح بتسميته `0006_grants.sql` لتجنب تكرار رقم الإصدار).
+   - `0005_grants.sql` (يضبط صلاحيات الجداول `GRANT` بأقل امتيازات ممكنة؛ عند استخدام Supabase CLI يُنصح بتسميته `0006_grants.sql` لتجنب تكرار رقم الإصدار).
+   - `0006_websites_package_type.sql` و`0007_leads_lockdown.sql` (يضيف باقة المواقع ويلغي الإضافة المباشرة إلى `public.leads` من `anon` و`authenticated` بحيث يتم الحفظ عبر الخادم فقط باستخدام `service_role` مع قيود طول آمنة `NOT VALID`).
 2. نفّذ ملف `supabase/seed.sql` لإدخال البيانات الأولية (تُترك حقول الهاتف والإيميل والروابط فارغة لتعديلها من لوحة التحكم).
 3. أنشئ حساب المستخدم في **Authentication → Users** مع تفعيل **Auto Confirm User**، ثم أضف صلاحيته في `public.admin_profiles`:
    ```sql
@@ -221,7 +223,7 @@ npm run build         # Build production bundle
 انسخ `.env.example` إلى `.env.local` (وأضف نفس القيم في **Vercel → Settings → Environment Variables**):
 
 - **متغيرات عامة:** `NEXT_PUBLIC_SITE_URL`، `NEXT_PUBLIC_SUPABASE_URL`، `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-- **متغيرات الخادم فقط:** `SUPABASE_SERVICE_ROLE_KEY`، `GITHUB_TOKEN`، `GITHUB_USERNAME`، `UPSTASH_REDIS_REST_URL`، `UPSTASH_REDIS_REST_TOKEN`، `CRON_SECRET`.
+- **متغيرات الخادم فقط:** `SUPABASE_SERVICE_ROLE_KEY`، `GITHUB_TOKEN`، `GITHUB_USERNAME`، `UPSTASH_REDIS_REST_URL` و`UPSTASH_REDIS_REST_TOKEN` (مطلوبان في الإنتاج `VERCEL_ENV=production` لمنع تجاوز حد الطلبات عبر الخوادم؛ وعند غيابهما يتم تسجيل خطأ وتطبيق حد احتياطي أشد صرامة `3` طلبات كل `10` دقائق بحد أقصى `5,000` مفتاح في الذاكرة)، `CRON_SECRET`.
 - **التحكم في الفهرسة:** `ALLOW_INDEXING` (الافتراضي `"false"`؛ اضبطه على `"true"` عند الإطلاق للسماح لمحركات البحث بالفهرسة).
 - **الإشعارات (عبر `NOTIFICATION_PROVIDER`):**
   - افتراضياً (`telegram`): `TELEGRAM_BOT_TOKEN`، `TELEGRAM_CHAT_ID`.

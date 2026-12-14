@@ -62,21 +62,25 @@ export function proxy(request: NextRequest): NextResponse {
   if (localePrefixedAdmin) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = `/admin${localePrefixedAdmin.slice("/admin".length)}`;
-    return applySecurityHeaders(
+    const response = applySecurityHeaders(
       NextResponse.redirect(redirectUrl, 307),
       nonce,
       securityHeaders
     );
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
   }
 
   if (/^\/admin(?:\/.*)?$/i.test(pathname) && !pathname.startsWith("/admin")) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = `/admin${pathname.slice("/admin".length)}`;
-    return applySecurityHeaders(
+    const response = applySecurityHeaders(
       NextResponse.redirect(redirectUrl, 307),
       nonce,
       securityHeaders
     );
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
   }
 
   const requestHeaders = new Headers(request.headers);
@@ -86,11 +90,13 @@ export function proxy(request: NextRequest): NextResponse {
   }
 
   if (pathname.startsWith("/api") || pathname.startsWith("/admin")) {
-    return applySecurityHeaders(
+    const response = applySecurityHeaders(
       NextResponse.next({ request: { headers: requestHeaders } }),
       nonce,
       securityHeaders
     );
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
   }
 
   const intlRequest = new NextRequest(request, { headers: requestHeaders });

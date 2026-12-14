@@ -20,7 +20,6 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { siteConfig } from "@/config/site";
-import { requireAdmin } from "@/features/auth/session";
 import { formatPrice } from "@/lib/format";
 import { routing, type AppLocale } from "@/lib/i18n/routing";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -73,8 +72,13 @@ export default async function DesignSystemPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  if (!siteConfig.features.designSystemPreview) notFound();
-  if (process.env.NODE_ENV === "production") await requireAdmin();
+  if (
+    !siteConfig.features.designSystemPreview ||
+    process.env.NODE_ENV === "production" ||
+    process.env.VERCEL_ENV === "production"
+  ) {
+    notFound();
+  }
 
   const { locale } = await params;
   const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)

@@ -80,18 +80,10 @@ export default async function AdminLoginPage() {
   }
 
   const supabaseReady = hasSupabasePublicEnv();
-  const serviceRoleReady = hasSupabaseAdminEnv();
-  const diagnosticsEnabled = process.env.NODE_ENV !== "production";
+  const diagnosticsEnabled =
+    process.env.NODE_ENV !== "production" && process.env.VERCEL_ENV !== "production";
 
-  const envDiagnostics = diagnosticsEnabled
-    ? await probeAdminDiagnostics()
-    : {
-        supabasePublicReady: supabaseReady,
-        serviceRoleReady,
-        adminTableReachable: false,
-        adminCount: null,
-        probeError: null,
-      };
+  const envDiagnostics = diagnosticsEnabled ? await probeAdminDiagnostics() : undefined;
 
   return (
     <main className="bg-bg text-text flex min-h-dvh items-center justify-center p-4 sm:p-6">
@@ -110,40 +102,60 @@ export default async function AdminLoginPage() {
         </div>
 
         {!supabaseReady ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>مطلوب إعداد Supabase أولاً</CardTitle>
-              <CardDescription>
-                متغيرات الاتصال بقاعدة البيانات غير مضبوطة حالياً في بيئة التشغيل.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="text-small text-text-muted space-y-4">
-              <p>
-                الموقع العام يعمل الآن بالبيانات الافتراضية. لتفعيل لوحة الإدارة وحفظ
-                التعديلات، أضف المتغيرات التالية:
-              </p>
-              <ul
-                className="border-border bg-bg space-y-1.5 rounded-(--radius-md) border p-3 font-mono text-xs"
-                dir="ltr"
-              >
-                <li>NEXT_PUBLIC_SUPABASE_URL</li>
-                <li>NEXT_PUBLIC_SUPABASE_ANON_KEY</li>
-                <li>SUPABASE_SERVICE_ROLE_KEY</li>
-              </ul>
-              <p>
-                بعد ذلك نفّذ ملفات التهجير في <span dir="ltr">supabase/migrations/</span>{" "}
-                ثم <span dir="ltr">supabase/seed.sql</span> وأضف حساب المدير في{" "}
-                <span dir="ltr">admin_profiles</span>.
-              </p>
-              <Link
-                href="/"
-                prefetch={false}
-                className="text-text underline underline-offset-4"
-              >
-                العودة للصفحة الرئيسية
-              </Link>
-            </CardContent>
-          </Card>
+          diagnosticsEnabled ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>مطلوب إعداد Supabase أولاً</CardTitle>
+                <CardDescription>
+                  متغيرات الاتصال بقاعدة البيانات غير مضبوطة حالياً في بيئة التشغيل.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-small text-text-muted space-y-4">
+                <p>
+                  الموقع العام يعمل الآن بالبيانات الافتراضية. لتفعيل لوحة الإدارة وحفظ
+                  التعديلات، أضف المتغيرات التالية:
+                </p>
+                <ul
+                  className="border-border bg-bg space-y-1.5 rounded-(--radius-md) border p-3 font-mono text-xs"
+                  dir="ltr"
+                >
+                  <li>NEXT_PUBLIC_SUPABASE_URL</li>
+                  <li>NEXT_PUBLIC_SUPABASE_ANON_KEY</li>
+                  <li>SUPABASE_SERVICE_ROLE_KEY</li>
+                </ul>
+                <p>
+                  بعد ذلك نفّذ ملفات التهجير في <span dir="ltr">supabase/migrations/</span>{" "}
+                  ثم <span dir="ltr">supabase/seed.sql</span> وأضف حساب المدير في{" "}
+                  <span dir="ltr">admin_profiles</span>.
+                </p>
+                <Link
+                  href="/"
+                  prefetch={false}
+                  className="text-text underline underline-offset-4"
+                >
+                  العودة للصفحة الرئيسية
+                </Link>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>تسجيل الدخول غير متاح</CardTitle>
+                <CardDescription>
+                  لوحة الإدارة غير متاحة حالياً. يرجى المحاولة لاحقاً.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Link
+                  href="/"
+                  prefetch={false}
+                  className="text-small text-text underline underline-offset-4"
+                >
+                  العودة للصفحة الرئيسية
+                </Link>
+              </CardContent>
+            </Card>
+          )
         ) : (
           <AdminLoginForm
             diagnosticsEnabled={diagnosticsEnabled}

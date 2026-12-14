@@ -123,35 +123,25 @@ export function AdminLoginForm({
     </form>
   );
 
+  const loginCard = (
+    <Card>
+      <CardHeader>
+        <CardTitle>تسجيل الدخول</CardTitle>
+        <CardDescription>
+          أدخل البريد الإلكتروني وكلمة المرور المسجلين في Supabase Auth.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>{formElement}</CardContent>
+    </Card>
+  );
+
   if (!diagnosticsEnabled) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>تسجيل الدخول</CardTitle>
-          <CardDescription>
-            {envDiagnostics?.serviceRoleReady === false
-              ? "تنبيه: SUPABASE_SERVICE_ROLE_KEY غير مضبوط بعد لبعض العمليات."
-              : "أدخل البريد الإلكتروني وكلمة المرور المسجلين في Supabase Auth."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>{formElement}</CardContent>
-      </Card>
-    );
+    return loginCard;
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
-      <Card>
-        <CardHeader>
-          <CardTitle>تسجيل الدخول</CardTitle>
-          <CardDescription>
-            {envDiagnostics?.serviceRoleReady === false
-              ? "تنبيه: SUPABASE_SERVICE_ROLE_KEY غير مضبوط بعد لبعض العمليات."
-              : "أدخل البريد الإلكتروني وكلمة المرور المسجلين في Supabase Auth."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>{formElement}</CardContent>
-      </Card>
+      {loginCard}
 
       <Card className="border-border-strong bg-surface-1/90">
         <CardHeader>

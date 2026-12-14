@@ -41,6 +41,7 @@ export const siteConfig: SiteConfig = {
   ogImage: "/opengraph-image",
   features: {
     whatsappFloat: true,
-    designSystemPreview: true,
+    designSystemPreview:
+      process.env.NODE_ENV !== "production" && process.env.VERCEL_ENV !== "production",
   },
 };

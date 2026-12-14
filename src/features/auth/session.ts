@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { hasSupabasePublicEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AdminRole } from "@/types/database";
@@ -71,7 +72,7 @@ export async function getOptionalAdminSession(): Promise<AdminSession | null> {
 }
 
 // Verifies server-validated user via supabase.auth.getUser() and checks admin_profiles role.
-export async function requireAdmin(): Promise<AdminSession> {
+export const requireAdmin = cache(async (): Promise<AdminSession> => {
   if (!hasSupabasePublicEnv()) {
     redirect("/admin/login");
   }
@@ -121,4 +122,4 @@ export async function requireAdmin(): Promise<AdminSession> {
     email: verifiedUserEmail,
     role: verifiedRole,
   };
-}
+});
