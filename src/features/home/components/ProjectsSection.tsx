@@ -1,12 +1,14 @@
-import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
-import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SectionAnchorLink } from "@/components/layout/SectionAnchorLink";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { pickLocalizedText, type ProjectRecord } from "@/features/content/types";
+import {
+  ProjectShowcaseCard,
+  type CoverImageAsset,
+} from "@/features/home/components/ProjectShowcaseCard";
 import type { AppLocale } from "@/lib/i18n/routing";
 import { sanitizeHttpUrl } from "@/lib/security/sanitize";
 
@@ -26,9 +28,7 @@ export interface ProjectsSectionProps {
   };
 }
 
-function resolveCoverImage(
-  coverUrl: string | null | undefined
-): { src: string; unoptimized: boolean } | null {
+function resolveCoverImage(coverUrl: string | null | undefined): CoverImageAsset | null {
   const raw = (coverUrl ?? "").trim();
   if (!raw) return null;
 
@@ -78,7 +78,7 @@ export function ProjectsSection({
     <Section
       id="work"
       spacing="lg"
-      className="border-border bg-surface-1/40 relative overflow-hidden border-y"
+      className="border-border bg-surface-1/40 relative overflow-x-clip border-y"
     >
       <div
         data-motion="parallax"
@@ -131,84 +131,19 @@ export function ProjectsSection({
 
             return (
               <div key={project.id} data-motion="reveal-card" className="mt-12">
-                <article className="card-liquid group grid overflow-hidden md:grid-cols-12">
-                  <div className="bg-surface-2 border-border/70 relative aspect-[16/10] w-full overflow-hidden border-b md:col-span-7 md:border-e md:border-b-0">
-                    {coverImage ? (
-                      <Image
-                        src={coverImage.src}
-                        alt={projectTitle}
-                        fill
-                        unoptimized={coverImage.unoptimized}
-                        sizes="(max-width: 768px) 100vw, 58vw"
-                        className="object-cover transition-transform duration-500 ease-(--ease) group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-                      />
-                    ) : (
-                      <div className="text-text-faint flex h-full w-full items-center justify-center">
-                        <Layers className="size-8" aria-hidden="true" />
-                      </div>
-                    )}
-                    <div
-                      aria-hidden="true"
-                      className="from-bg/60 via-bg/10 pointer-events-none absolute inset-0 bg-gradient-to-t to-transparent"
-                    />
-                    <span
-                      dir="ltr"
-                      className="bg-bg/75 border-border/80 font-display text-text/90 absolute start-4 top-4 rounded-(--radius-pill) border px-2.5 py-1 text-[11px] font-bold tracking-wider tabular-nums backdrop-blur-md"
-                    >
-                      01
-                    </span>
-                    {project.featured ? (
-                      <div className="absolute end-4 top-4">
-                        <Badge variant="popular" className="backdrop-blur-md">
-                          {labels.featured}
-                        </Badge>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-col p-6 sm:p-8 md:col-span-5">
-                    <div className="space-y-3">
-                      <h3 className="text-h3 text-text leading-snug font-bold">
-                        {projectTitle}
-                      </h3>
-                      {projectDesc ? (
-                        <p className="text-small text-text-muted line-clamp-4 leading-relaxed">
-                          {projectDesc}
-                        </p>
-                      ) : null}
-                    </div>
-
-                    <div className="mt-auto space-y-4 pt-6">
-                      {projectTags.length > 0 ? (
-                        <div className="flex flex-wrap gap-2" dir="ltr">
-                          {projectTags.slice(0, 6).map((tag) => (
-                            <Badge key={tag} variant="default">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      ) : null}
-
-                      {safeLiveUrl ? (
-                        <div className="border-border/80 border-t pt-4">
-                          <a
-                            href={safeLiveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-small text-text group/cta inline-flex min-h-11 w-full items-center justify-between gap-3 font-semibold"
-                          >
-                            <span className="underline-offset-4 group-hover/cta:underline">
-                              {labels.viewLive}
-                            </span>
-                            <span className="border-border bg-surface-2/70 group-hover/cta:border-text group-hover/cta:bg-text group-hover/cta:text-bg inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors">
-                              <ArrowUpRight className="size-4" aria-hidden="true" />
-                            </span>
-                          </a>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </article>
+                <ProjectShowcaseCard
+                  projectNumber="01"
+                  projectTitle={projectTitle}
+                  projectDesc={projectDesc}
+                  featured={Boolean(project.featured)}
+                  featuredLabel={labels.featured}
+                  tags={projectTags}
+                  liveUrl={safeLiveUrl}
+                  viewLiveLabel={labels.viewLive}
+                  coverImage={coverImage}
+                  imageSizes="(max-width: 768px) 100vw, 896px"
+                  className="mx-auto max-w-4xl"
+                />
               </div>
             );
           })}
@@ -235,85 +170,19 @@ export function ProjectsSection({
 
               return (
                 <div key={project.id} data-motion="reveal-card" className="h-full">
-                  <article className="card-liquid group flex h-full flex-col overflow-hidden">
-                    <div className="bg-surface-2 border-border/70 relative aspect-[16/10] w-full overflow-hidden border-b">
-                      {coverImage ? (
-                        <Image
-                          src={coverImage.src}
-                          alt={projectTitle}
-                          fill
-                          unoptimized={coverImage.unoptimized}
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                          className="object-cover transition-transform duration-500 ease-(--ease) group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-                        />
-                      ) : (
-                        <div className="text-text-faint flex h-full w-full items-center justify-center">
-                          <Layers className="size-8" aria-hidden="true" />
-                        </div>
-                      )}
-                      <div
-                        aria-hidden="true"
-                        className="from-bg/60 via-bg/10 pointer-events-none absolute inset-0 bg-gradient-to-t to-transparent"
-                      />
-                      <span
-                        dir="ltr"
-                        className="bg-bg/75 border-border/80 font-display text-text/90 absolute start-4 top-4 rounded-(--radius-pill) border px-2.5 py-1 text-[11px] font-bold tracking-wider tabular-nums backdrop-blur-md"
-                      >
-                        {projectNumber}
-                      </span>
-                      {project.featured ? (
-                        <div className="absolute end-4 top-4">
-                          <Badge variant="popular" className="backdrop-blur-md">
-                            {labels.featured}
-                          </Badge>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-6 sm:p-7">
-                      <div className="space-y-2.5">
-                        <h3 className="text-h3 text-text leading-snug font-bold">
-                          {projectTitle}
-                        </h3>
-
-                        {projectDesc ? (
-                          <p className="text-small text-text-muted line-clamp-3 leading-relaxed">
-                            {projectDesc}
-                          </p>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-auto space-y-4 pt-6">
-                        {projectTags.length > 0 ? (
-                          <div className="flex flex-wrap gap-2" dir="ltr">
-                            {projectTags.slice(0, 6).map((tag) => (
-                              <Badge key={tag} variant="default">
-                                {tag}
-                              </Badge>
-                            ))}
-                          </div>
-                        ) : null}
-
-                        {safeLiveUrl ? (
-                          <div className="border-border/80 border-t pt-4">
-                            <a
-                              href={safeLiveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-small text-text group/cta inline-flex min-h-11 w-full items-center justify-between gap-3 font-semibold"
-                            >
-                              <span className="underline-offset-4 group-hover/cta:underline">
-                                {labels.viewLive}
-                              </span>
-                              <span className="border-border bg-surface-2/70 group-hover/cta:border-text group-hover/cta:bg-text group-hover/cta:text-bg inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors">
-                                <ArrowUpRight className="size-4" aria-hidden="true" />
-                              </span>
-                            </a>
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
+                  <ProjectShowcaseCard
+                    projectNumber={projectNumber}
+                    projectTitle={projectTitle}
+                    projectDesc={projectDesc}
+                    featured={Boolean(project.featured)}
+                    featuredLabel={labels.featured}
+                    tags={projectTags}
+                    liveUrl={safeLiveUrl}
+                    viewLiveLabel={labels.viewLive}
+                    coverImage={coverImage}
+                    imageSizes="(max-width: 768px) 100vw, 50vw"
+                    className="h-full"
+                  />
                 </div>
               );
             })}
@@ -322,7 +191,10 @@ export function ProjectsSection({
       ) : (
         <div data-motion="projects-gallery" className="relative">
           <Container>
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div
+              data-motion="projects-heading-wrap"
+              className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"
+            >
               <SectionHeading label={label} title={title} description={activeSubtitle} />
 
               <div className="flex shrink-0 flex-col items-start gap-2.5 sm:items-end">
@@ -371,101 +243,21 @@ export function ProjectsSection({
                 const projectTags = Array.isArray(project.tags) ? project.tags : [];
 
                 return (
-                  <article
+                  <ProjectShowcaseCard
                     key={project.id}
-                    data-motion="project-card"
-                    className="card-liquid group flex w-[82vw] shrink-0 snap-start flex-col overflow-hidden sm:w-[68vw] md:w-[46vw] lg:w-[33rem] xl:w-[35rem]"
-                  >
-                    <div className="bg-surface-2 border-border/70 relative aspect-[16/10] w-full overflow-hidden border-b">
-                      <div
-                        data-motion="project-image"
-                        className="relative h-full w-full will-change-transform"
-                      >
-                        {coverImage ? (
-                          <Image
-                            src={coverImage.src}
-                            alt={projectTitle}
-                            fill
-                            unoptimized={coverImage.unoptimized}
-                            sizes="(max-width: 768px) 82vw, (max-width: 1024px) 46vw, 560px"
-                            className="object-cover transition-transform duration-500 ease-(--ease) group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-                          />
-                        ) : (
-                          <div className="text-text-faint flex h-full w-full items-center justify-center">
-                            <Layers className="size-8" aria-hidden="true" />
-                          </div>
-                        )}
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="from-bg/60 via-bg/10 pointer-events-none absolute inset-0 bg-gradient-to-t to-transparent"
-                      />
-                      <span
-                        dir="ltr"
-                        className="bg-bg/75 border-border/80 font-display text-text/90 absolute start-4 top-4 rounded-(--radius-pill) border px-2.5 py-1 text-[11px] font-bold tracking-wider tabular-nums backdrop-blur-md"
-                      >
-                        {projectNumber}
-                      </span>
-                      {project.featured ? (
-                        <div className="absolute end-4 top-4">
-                          <Badge variant="popular" className="backdrop-blur-md">
-                            {labels.featured}
-                          </Badge>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-6 sm:p-7">
-                      <div className="space-y-2.5">
-                        <h3
-                          data-motion="project-title"
-                          className="text-h3 text-text leading-snug font-bold"
-                        >
-                          {projectTitle}
-                        </h3>
-
-                        {projectDesc ? (
-                          <p className="text-small text-text-muted line-clamp-3 leading-relaxed">
-                            {projectDesc}
-                          </p>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-auto space-y-4 pt-6">
-                        {projectTags.length > 0 ? (
-                          <div
-                            data-motion="project-tags"
-                            className="flex flex-wrap gap-2"
-                            dir="ltr"
-                          >
-                            {projectTags.slice(0, 6).map((tag) => (
-                              <Badge key={tag} variant="default">
-                                {tag}
-                              </Badge>
-                            ))}
-                          </div>
-                        ) : null}
-
-                        {safeLiveUrl ? (
-                          <div className="border-border/80 border-t pt-4">
-                            <a
-                              href={safeLiveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-small text-text group/cta inline-flex min-h-11 w-full items-center justify-between gap-3 font-semibold"
-                            >
-                              <span className="underline-offset-4 group-hover/cta:underline">
-                                {labels.viewLive}
-                              </span>
-                              <span className="border-border bg-surface-2/70 group-hover/cta:border-text group-hover/cta:bg-text group-hover/cta:text-bg inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors">
-                                <ArrowUpRight className="size-4" aria-hidden="true" />
-                              </span>
-                            </a>
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
+                    isGalleryCard
+                    projectNumber={projectNumber}
+                    projectTitle={projectTitle}
+                    projectDesc={projectDesc}
+                    featured={Boolean(project.featured)}
+                    featuredLabel={labels.featured}
+                    tags={projectTags}
+                    liveUrl={safeLiveUrl}
+                    viewLiveLabel={labels.viewLive}
+                    coverImage={coverImage}
+                    imageSizes="(max-width: 768px) 86vw, (max-width: 1024px) 54vw, 640px"
+                    className="w-[86vw] shrink-0 snap-start sm:w-[70vw] md:w-[54vw] lg:w-[36rem] xl:w-[40rem]"
+                  />
                 );
               })}
             </div>

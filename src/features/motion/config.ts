@@ -64,8 +64,8 @@ export const MOTION_CONFIG = {
   },
   projects: {
     minPinnedCount: 3,
-    imageScaleStart: 1.15,
-    imageShiftXPercent: 5,
+    imageScaleStart: 1.03,
+    imageShiftXPercent: 1.5,
     cardRevealY: 24,
     anticipatePin: 1,
   },

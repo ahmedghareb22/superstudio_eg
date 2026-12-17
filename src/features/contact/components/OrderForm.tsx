@@ -53,6 +53,8 @@ export interface OrderFormLabels {
   submitting: string;
   thankYouTitle: string;
   sendAnother: string;
+  networkError: string;
+  retrySubmit: string;
   privacyNotice: string;
   errors: Record<ContactFieldErrorKey, string>;
 }
@@ -82,6 +84,7 @@ export function OrderForm({
 }: OrderFormProps) {
   const baseId = useId();
   const [isPending, startTransition] = useTransition();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const allowedSlugs = useMemo(() => packages.map((pkg) => pkg.slug), [packages]);
   const resolvedInitialSlug = resolveAllowedPackageSlug(initialPackageSlug, allowedSlugs);
@@ -100,7 +103,10 @@ export function OrderForm({
     Partial<Record<ContactFieldErrorKey, string>>
   >({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
   const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
+
+  const busy = isPending || isSubmitting;
 
   if (resolvedInitialSlug !== prevInitialSlug) {
     setPrevInitialSlug(resolvedInitialSlug);
@@ -165,7 +171,10 @@ export function OrderForm({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
+
     setFormError(null);
+    setCanRetry(false);
     setFieldErrors({});
 
     const payload = {
@@ -196,23 +205,37 @@ export function OrderForm({
       return;
     }
 
+    setIsSubmitting(true);
     startTransition(async () => {
-      const res = await submitContactAction(payload);
-      if (!res.ok) {
-        if (res.fieldErrors) {
-          setFieldErrors(res.fieldErrors);
+      try {
+        const res = await submitContactAction(payload);
+        if (!res || typeof res.ok !== "boolean") {
+          setFormError(labels.networkError);
+          setCanRetry(true);
+          return;
         }
-        setFormError(res.message);
-        return;
-      }
 
-      setSubmittedMessage(thankYouMessage || res.message);
-      setName("");
-      setPhone("");
-      setEmail("");
-      setBusinessName("");
-      setMessage("");
-      setHoneypot("");
+        if (!res.ok) {
+          if (res.fieldErrors) {
+            setFieldErrors(res.fieldErrors);
+          }
+          setFormError(res.message);
+          return;
+        }
+
+        setSubmittedMessage(thankYouMessage || res.message);
+        setName("");
+        setPhone("");
+        setEmail("");
+        setBusinessName("");
+        setMessage("");
+        setHoneypot("");
+      } catch {
+        setFormError(labels.networkError);
+        setCanRetry(true);
+      } finally {
+        setIsSubmitting(false);
+      }
     });
   };
 
@@ -279,7 +302,7 @@ export function OrderForm({
             onChange={(e) => setName(e.target.value)}
             placeholder={labels.namePlaceholder}
             aria-invalid={Boolean(fieldErrors.name)}
-            disabled={isPending}
+            disabled={busy}
           />
           {fieldErrors.name ? (
             <p role="alert" className="text-small text-error">
@@ -300,7 +323,7 @@ export function OrderForm({
             onChange={(e) => setPhone(e.target.value)}
             placeholder={labels.phonePlaceholder}
             aria-invalid={Boolean(fieldErrors.phone)}
-            disabled={isPending}
+            disabled={busy}
           />
           {fieldErrors.phone ? (
             <p role="alert" className="text-small text-error">
@@ -327,7 +350,7 @@ export function OrderForm({
                 type="button"
                 role="radio"
                 aria-checked={active}
-                disabled={isPending}
+                disabled={busy}
                 onClick={() => setContactMethod(method)}
                 className={cn(
                   "text-small focus-visible:ring-accent-blue flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-(--radius-md) border px-3.5 py-2.5 font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none",
@@ -364,7 +387,7 @@ export function OrderForm({
             onChange={(e) => setEmail(e.target.value)}
             placeholder={labels.emailPlaceholder}
             aria-invalid={Boolean(fieldErrors.email)}
-            disabled={isPending}
+            disabled={busy}
           />
           {fieldErrors.email ? (
             <p role="alert" className="text-small text-error">
@@ -382,7 +405,7 @@ export function OrderForm({
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
             placeholder={labels.businessPlaceholder}
-            disabled={isPending}
+            disabled={busy}
           />
         </div>
       </div>
@@ -395,7 +418,7 @@ export function OrderForm({
           value={packageSlug}
           onChange={(e) => setPackageSlug(e.target.value)}
           aria-invalid={Boolean(fieldErrors.package_slug)}
-          disabled={isPending}
+          disabled={busy}
         >
           <option value={CUSTOM_PACKAGE_SLUG}>{labels.customPackageOption}</option>
           {packages.map((pkg) => (
@@ -421,7 +444,7 @@ export function OrderForm({
           onChange={(e) => setMessage(e.target.value)}
           placeholder={labels.messagePlaceholder}
           aria-invalid={Boolean(fieldErrors.message)}
-          disabled={isPending}
+          disabled={busy}
           className="min-h-28"
         />
         {fieldErrors.message ? (
@@ -434,9 +457,18 @@ export function OrderForm({
       {formError ? (
         <div
           role="alert"
-          className="border-error/40 bg-error/10 text-small text-error rounded-(--radius-md) border px-4 py-3"
+          className="border-error/40 bg-error/10 text-small text-error flex flex-wrap items-center justify-between gap-2 rounded-(--radius-md) border px-4 py-3"
         >
-          {formError}
+          <span>{formError}</span>
+          {canRetry ? (
+            <button
+              type="submit"
+              disabled={busy}
+              className="text-text cursor-pointer font-semibold underline underline-offset-4 transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {labels.retrySubmit}
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -444,11 +476,11 @@ export function OrderForm({
         <Button
           type="submit"
           size="lg"
-          disabled={isPending}
+          disabled={busy}
           data-motion="magnetic"
           className="w-full"
         >
-          <span>{isPending ? labels.submitting : labels.submit}</span>
+          <span>{busy ? labels.submitting : labels.submit}</span>
           <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
         </Button>
       </div>

@@ -123,7 +123,65 @@ export function setupProjectsGalleryFull(
     };
   };
 
+  const headerWrap = galleryRoot.querySelector<HTMLElement>(
+    "[data-motion='projects-heading-wrap']"
+  );
+
+  const syncPinnedLayoutMetrics = () => {
+    const vh = Math.max(
+      480,
+      window.innerHeight || document.documentElement.clientHeight || 800
+    );
+    const vw = Math.max(
+      320,
+      window.innerWidth || document.documentElement.clientWidth || 1280
+    );
+    const rootStyles = getComputedStyle(document.documentElement);
+    const headerHeight =
+      parseFloat(rootStyles.getPropertyValue("--header-height")) ||
+      MOTION_CONFIG.defaultHeaderHeight;
+
+    const preferredWidth = vw >= 1280 ? 640 : vw >= 1024 ? 576 : Math.round(vw * 0.54);
+    galleryRoot.style.setProperty("--gallery-card-w", `${preferredWidth}px`);
+
+    const galleryStyles = getComputedStyle(galleryRoot);
+    const viewportStyles = getComputedStyle(viewport);
+    const padTop = parseFloat(galleryStyles.paddingTop) || headerHeight + 12;
+    const padBottom = parseFloat(galleryStyles.paddingBottom) || 20;
+    const vpMarginTop = parseFloat(viewportStyles.marginTop) || 24;
+    const headingHeight = headerWrap?.getBoundingClientRect().height ?? 130;
+
+    const maxCardHeight = Math.max(
+      240,
+      vh - padTop - padBottom - headingHeight - vpMarginTop - 16
+    );
+
+    const measureTallest = () =>
+      cards.reduce((max, card) => Math.max(max, card.offsetHeight), 0);
+
+    const initialTallest = measureTallest();
+    if (initialTallest <= maxCardHeight) {
+      return;
+    }
+
+    const minWidth = Math.min(340, preferredWidth);
+    const fittedWidth = Math.max(
+      minWidth,
+      Math.min(preferredWidth, Math.floor(maxCardHeight * 1.6))
+    );
+    galleryRoot.style.setProperty("--gallery-card-w", `${fittedWidth}px`);
+  };
+
+  syncPinnedLayoutMetrics();
+  ScrollTrigger.addEventListener("refreshInit", syncPinnedLayoutMetrics);
+
   const getTravelDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+  const getScrollDuration = () => {
+    const dist = getTravelDistance();
+    if (dist <= 0) return 1;
+    const minPerCard = Math.round((window.innerHeight || 800) * 0.55);
+    return Math.max(Math.round(dist * 1.25), cards.length * minPerCard);
+  };
   const setProgressScaleX = createNumericSetter(progressBar, "scaleX");
 
   interface CardVisualController {
@@ -139,7 +197,6 @@ export function setupProjectsGalleryFull(
   const cardControllers: CardVisualController[] = cards.map((card) => {
     const imgWrap = card.querySelector<HTMLElement>("[data-motion='project-image']");
     const titleEl = card.querySelector<HTMLElement>("[data-motion='project-title']");
-    const tagsEl = card.querySelector<HTMLElement>("[data-motion='project-tags']");
 
     if (imgWrap) {
       gsap.set(imgWrap, {
@@ -185,11 +242,6 @@ export function setupProjectsGalleryFull(
       }
     }
 
-    const tagBadges = tagsEl ? Array.from(tagsEl.children) : [];
-    if (tagBadges.length > 0) {
-      gsap.set(tagBadges, { opacity: 0, y: 10 });
-    }
-
     const controller: CardVisualController = {
       card,
       revealed: false,
@@ -208,17 +260,6 @@ export function setupProjectsGalleryFull(
             duration: MOTION_CONFIG.durations.base,
             stagger: MOTION_CONFIG.stagger.lines,
             ease: MOTION_CONFIG.eases.expoOut,
-          });
-        }
-
-        if (tagBadges.length > 0) {
-          gsap.to(tagBadges, {
-            opacity: 1,
-            y: 0,
-            duration: MOTION_CONFIG.durations.fast + 0.15,
-            stagger: MOTION_CONFIG.stagger.tags,
-            ease: MOTION_CONFIG.eases.power3Out,
-            clearProps: "transform,opacity",
           });
         }
       },
@@ -287,7 +328,7 @@ export function setupProjectsGalleryFull(
     scrollTrigger: {
       trigger: galleryRoot,
       start: "top top",
-      end: () => `+=${Math.max(1, getTravelDistance())}`,
+      end: () => `+=${Math.max(1, getScrollDuration())}`,
       pin: true,
       scrub: 0.75,
       anticipatePin: MOTION_CONFIG.projects.anticipatePin,
@@ -295,6 +336,10 @@ export function setupProjectsGalleryFull(
       onEnter: () => {
         galleryEntered = true;
         updateGalleryState(0);
+      },
+      onEnterBack: () => {
+        galleryEntered = true;
+        updateGalleryState(1);
       },
       onRefresh: (self) => {
         updateGalleryState(self.progress);
@@ -323,7 +368,9 @@ export function setupProjectsGalleryFull(
   updateGalleryState(0);
 
   return () => {
+    ScrollTrigger.removeEventListener("refreshInit", syncPinnedLayoutMetrics);
     galleryRoot.removeAttribute("data-gallery-pinned");
+    galleryRoot.style.removeProperty("--gallery-card-w");
     for (const instance of splitInstances) {
       try {
         instance.revert();

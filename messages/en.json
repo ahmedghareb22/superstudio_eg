@@ -94,6 +94,8 @@
       "submitting": "Sending...",
       "thankYouTitle": "Request received",
       "sendAnother": "Submit another request",
+      "networkError": "Unable to reach the server right now. Check your connection and try again.",
+      "retrySubmit": "Try again",
       "privacyNotice": "By submitting this form, your information is used solely to respond to your inquiry and is never shared with third parties.",
       "errors": {
         "name": "Please enter your name (at least 2 characters).",
