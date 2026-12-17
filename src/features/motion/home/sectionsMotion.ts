@@ -204,79 +204,92 @@ export function setupHeadingsMotion(
         ? "above"
         : "in";
 
-    SplitText.create(titleEl, {
-      type: "lines,words",
-      mask: "lines",
-      tag: "span",
-      linesClass: "split-line",
-      wordsClass: "split-word",
-      autoSplit: true,
-      onSplit(self) {
-        if (visualState === "below") {
-          gsap.set(self.lines, {
-            yPercent: 115,
-            opacity: 0,
-            ...(isCta ? { scale: 1.04 } : {}),
-          });
-        } else if (visualState === "above") {
-          gsap.set(self.lines, { yPercent: -65, opacity: 0, scale: 1 });
-        } else {
-          gsap.set(self.lines, { yPercent: 0, opacity: 1, scale: 1 });
-        }
+    try {
+      SplitText.create(titleEl, {
+        type: "lines,words",
+        mask: "lines",
+        tag: "span",
+        linesClass: "split-line",
+        wordsClass: "split-word",
+        autoSplit: true,
+        onSplit(self) {
+          try {
+            if (!titleEl.isConnected || !self.lines || self.lines.length === 0) {
+              return;
+            }
 
-        const revealLines = () => {
-          visualState = "in";
-          gsap.killTweensOf(self.lines);
-          gsap.to(self.lines, {
-            yPercent: 0,
-            opacity: 1,
-            scale: 1,
-            duration: MOTION_CONFIG.durations.titleLine,
-            stagger: MOTION_CONFIG.stagger.lines,
-            ease: MOTION_CONFIG.eases.expoOut,
-            overwrite: "auto",
-          });
-        };
+            if (visualState === "below") {
+              gsap.set(self.lines, {
+                yPercent: 115,
+                opacity: 0,
+                ...(isCta ? { scale: 1.04 } : {}),
+              });
+            } else if (visualState === "above") {
+              gsap.set(self.lines, { yPercent: -65, opacity: 0, scale: 1 });
+            } else {
+              gsap.set(self.lines, { yPercent: 0, opacity: 1, scale: 1 });
+            }
 
-        const hideAbove = () => {
-          visualState = "above";
-          gsap.killTweensOf(self.lines);
-          gsap.to(self.lines, {
-            yPercent: -65,
-            opacity: 0,
-            duration: MOTION_CONFIG.durations.fast + 0.18,
-            stagger: 0.03,
-            ease: MOTION_CONFIG.eases.power2Out,
-            overwrite: "auto",
-          });
-        };
+            const revealLines = () => {
+              visualState = "in";
+              gsap.killTweensOf(self.lines);
+              gsap.to(self.lines, {
+                yPercent: 0,
+                opacity: 1,
+                scale: 1,
+                duration: MOTION_CONFIG.durations.titleLine,
+                stagger: MOTION_CONFIG.stagger.lines,
+                ease: MOTION_CONFIG.eases.expoOut,
+                overwrite: "auto",
+              });
+            };
 
-        const hideBelow = () => {
-          visualState = "below";
-          gsap.killTweensOf(self.lines);
-          gsap.to(self.lines, {
-            yPercent: 115,
-            opacity: 0,
-            ...(isCta ? { scale: 1.04 } : {}),
-            duration: MOTION_CONFIG.durations.fast + 0.18,
-            stagger: 0.03,
-            ease: MOTION_CONFIG.eases.power2Out,
-            overwrite: "auto",
-          });
-        };
+            const hideAbove = () => {
+              visualState = "above";
+              gsap.killTweensOf(self.lines);
+              gsap.to(self.lines, {
+                yPercent: -65,
+                opacity: 0,
+                duration: MOTION_CONFIG.durations.fast + 0.18,
+                stagger: 0.03,
+                ease: MOTION_CONFIG.eases.power2Out,
+                overwrite: "auto",
+              });
+            };
 
-        return ScrollTrigger.create({
-          trigger: titleEl,
-          start: "top 88%",
-          end: "bottom 6%",
-          invalidateOnRefresh: true,
-          onEnter: revealLines,
-          onLeave: hideAbove,
-          onEnterBack: revealLines,
-          onLeaveBack: hideBelow,
-        });
-      },
-    });
+            const hideBelow = () => {
+              visualState = "below";
+              gsap.killTweensOf(self.lines);
+              gsap.to(self.lines, {
+                yPercent: 115,
+                opacity: 0,
+                ...(isCta ? { scale: 1.04 } : {}),
+                duration: MOTION_CONFIG.durations.fast + 0.18,
+                stagger: 0.03,
+                ease: MOTION_CONFIG.eases.power2Out,
+                overwrite: "auto",
+              });
+            };
+
+            return ScrollTrigger.create({
+              trigger: titleEl,
+              start: "top 88%",
+              end: "bottom 6%",
+              invalidateOnRefresh: true,
+              onEnter: revealLines,
+              onLeave: hideAbove,
+              onEnterBack: revealLines,
+              onLeaveBack: hideBelow,
+            });
+          } catch {
+            gsap.set(titleEl, { opacity: 1, clearProps: "transform" });
+            return undefined;
+          }
+        },
+      });
+    } catch {
+      gsap.set(titleEl, { opacity: 1, clearProps: "transform" });
+    }
   }
 }
 
@@ -567,165 +580,188 @@ export function setupProcessMotion(
   );
   if (steps.length === 0) return () => undefined;
 
-  const subMm = gsap.matchMedia();
+  const subMm = gsap.matchMedia(root);
 
-  subMm.add("(min-width: 1024px)", () => {
-    if (!hLine) return;
-
-    steps.forEach((step, idx) => {
-      if (isBelowThreshold(step, 0.88)) {
-        gsap.set(step, { opacity: 0, y: 28 });
-      }
-
-      ScrollTrigger.create({
-        trigger: step,
-        start: "top 88%",
-        end: "bottom 6%",
-        invalidateOnRefresh: true,
-        onEnter: () => {
-          gsap.killTweensOf(step);
-          gsap.to(step, {
-            opacity: 1,
-            y: 0,
-            duration: MOTION_CONFIG.durations.base,
-            delay: idx * MOTION_CONFIG.stagger.cards,
-            ease: MOTION_CONFIG.eases.expoOut,
-            overwrite: "auto",
-          });
-        },
-        onEnterBack: () => {
-          gsap.killTweensOf(step);
-          gsap.to(step, {
-            opacity: 1,
-            y: 0,
-            duration: MOTION_CONFIG.durations.base,
-            ease: MOTION_CONFIG.eases.expoOut,
-            overwrite: "auto",
-          });
-        },
-        onLeaveBack: () => {
-          gsap.killTweensOf(step);
-          gsap.to(step, {
-            opacity: 0,
-            y: 28,
-            duration: MOTION_CONFIG.durations.fast + 0.15,
-            ease: MOTION_CONFIG.eases.power2Out,
-            overwrite: "auto",
-          });
-        },
-      });
-    });
-
+  const restoreStepsVisibility = () => {
     for (const step of steps) {
-      step.setAttribute("data-lit", "false");
+      step.removeAttribute("data-lit");
+      gsap.set(step, { opacity: 1, clearProps: "transform" });
       const content = step.querySelector<HTMLElement>(
         "[data-motion='process-step-content']"
       );
-      if (content && isBelowThreshold(step, 0.88)) {
-        gsap.set(content, { opacity: MOTION_CONFIG.process.mutedContentOpacity });
+      if (content) {
+        gsap.set(content, { opacity: 1 });
       }
     }
+  };
 
-    const updateStepStates = (progress: number) => {
-      const denom = Math.max(1, steps.length - 1);
+  subMm.add("(min-width: 1024px)", () => {
+    try {
+      if (!hLine) return;
+
       steps.forEach((step, idx) => {
-        const threshold = idx === 0 ? 0.04 : (idx / denom) * 0.92;
-        const lit = progress >= threshold;
-        const prevLit = step.getAttribute("data-lit") === "true";
-        if (lit !== prevLit) {
-          step.setAttribute("data-lit", lit ? "true" : "false");
-          const content = step.querySelector<HTMLElement>(
-            "[data-motion='process-step-content']"
-          );
-          if (content) {
-            gsap.to(content, {
-              opacity: lit ? 1 : MOTION_CONFIG.process.mutedContentOpacity,
-              duration: MOTION_CONFIG.durations.fast,
+        if (isBelowThreshold(step, 0.88)) {
+          gsap.set(step, { opacity: 0, y: 28 });
+        }
+
+        ScrollTrigger.create({
+          trigger: step,
+          start: "top 88%",
+          end: "bottom 6%",
+          invalidateOnRefresh: true,
+          onEnter: () => {
+            gsap.killTweensOf(step);
+            gsap.to(step, {
+              opacity: 1,
+              y: 0,
+              duration: MOTION_CONFIG.durations.base,
+              delay: idx * MOTION_CONFIG.stagger.cards,
+              ease: MOTION_CONFIG.eases.expoOut,
+              overwrite: "auto",
+            });
+          },
+          onEnterBack: () => {
+            gsap.killTweensOf(step);
+            gsap.to(step, {
+              opacity: 1,
+              y: 0,
+              duration: MOTION_CONFIG.durations.base,
+              ease: MOTION_CONFIG.eases.expoOut,
+              overwrite: "auto",
+            });
+          },
+          onLeaveBack: () => {
+            gsap.killTweensOf(step);
+            gsap.to(step, {
+              opacity: 0,
+              y: 28,
+              duration: MOTION_CONFIG.durations.fast + 0.15,
               ease: MOTION_CONFIG.eases.power2Out,
               overwrite: "auto",
             });
-          }
-        }
+          },
+        });
       });
-    };
 
-    gsap.fromTo(
-      hLine,
-      { scaleX: 0 },
-      {
-        scaleX: 1,
-        ease: MOTION_CONFIG.eases.none,
-        scrollTrigger: {
-          trigger: section,
-          start: "top 65%",
-          end: "bottom 60%",
-          scrub: true,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => updateStepStates(self.progress),
-          onRefresh: (self) => updateStepStates(self.progress),
-        },
-      }
-    );
-
-    return () => {
       for (const step of steps) {
-        step.removeAttribute("data-lit");
+        step.setAttribute("data-lit", "false");
+        const content = step.querySelector<HTMLElement>(
+          "[data-motion='process-step-content']"
+        );
+        if (content && isBelowThreshold(step, 0.88)) {
+          gsap.set(content, { opacity: MOTION_CONFIG.process.mutedContentOpacity });
+        }
       }
-    };
+
+      const updateStepStates = (progress: number) => {
+        const denom = Math.max(1, steps.length - 1);
+        steps.forEach((step, idx) => {
+          const threshold = idx === 0 ? 0.04 : (idx / denom) * 0.92;
+          const lit = progress >= threshold;
+          const prevLit = step.getAttribute("data-lit") === "true";
+          if (lit !== prevLit) {
+            step.setAttribute("data-lit", lit ? "true" : "false");
+            const content = step.querySelector<HTMLElement>(
+              "[data-motion='process-step-content']"
+            );
+            if (content) {
+              gsap.to(content, {
+                opacity: lit ? 1 : MOTION_CONFIG.process.mutedContentOpacity,
+                duration: MOTION_CONFIG.durations.fast,
+                ease: MOTION_CONFIG.eases.power2Out,
+                overwrite: "auto",
+              });
+            }
+          }
+        });
+      };
+
+      gsap.fromTo(
+        hLine,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: MOTION_CONFIG.eases.none,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 65%",
+            end: "bottom 60%",
+            scrub: true,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => updateStepStates(self.progress),
+            onRefresh: (self) => updateStepStates(self.progress),
+          },
+        }
+      );
+
+      return () => {
+        for (const step of steps) {
+          step.removeAttribute("data-lit");
+        }
+      };
+    } catch {
+      restoreStepsVisibility();
+      return undefined;
+    }
   });
 
   subMm.add("(max-width: 1023px)", () => {
-    steps.forEach((step, idx) => {
-      const content = step.querySelector<HTMLElement>(
-        "[data-motion='process-step-content']"
-      );
-      if (content && isBelowThreshold(step, 0.88)) {
-        gsap.set(content, { opacity: MOTION_CONFIG.process.mutedContentOpacity });
-      }
-      step.setAttribute("data-lit", "false");
+    try {
+      steps.forEach((step, idx) => {
+        const content = step.querySelector<HTMLElement>(
+          "[data-motion='process-step-content']"
+        );
+        if (content && isBelowThreshold(step, 0.88)) {
+          gsap.set(content, { opacity: MOTION_CONFIG.process.mutedContentOpacity });
+        }
+        step.setAttribute("data-lit", "false");
 
-      ScrollTrigger.create({
-        trigger: step,
-        start: "top 72%",
-        end: "bottom 40%",
-        onToggle: (self) => {
-          const lit = self.isActive || self.progress > 0;
-          step.setAttribute("data-lit", lit ? "true" : "false");
-          if (content) {
-            gsap.to(content, {
-              opacity: lit ? 1 : MOTION_CONFIG.process.mutedContentOpacity,
-              duration: MOTION_CONFIG.durations.fast,
-              overwrite: "auto",
-            });
-          }
-        },
+        ScrollTrigger.create({
+          trigger: step,
+          start: "top 72%",
+          end: "bottom 40%",
+          onToggle: (self) => {
+            const lit = self.isActive || self.progress > 0;
+            step.setAttribute("data-lit", lit ? "true" : "false");
+            if (content) {
+              gsap.to(content, {
+                opacity: lit ? 1 : MOTION_CONFIG.process.mutedContentOpacity,
+                duration: MOTION_CONFIG.durations.fast,
+                overwrite: "auto",
+              });
+            }
+          },
+        });
+
+        const vLine = vLines[idx];
+        if (vLine) {
+          gsap.fromTo(
+            vLine,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: MOTION_CONFIG.eases.none,
+              scrollTrigger: {
+                trigger: step,
+                start: "top 68%",
+                end: "bottom 55%",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
       });
 
-      const vLine = vLines[idx];
-      if (vLine) {
-        gsap.fromTo(
-          vLine,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: MOTION_CONFIG.eases.none,
-            scrollTrigger: {
-              trigger: step,
-              start: "top 68%",
-              end: "bottom 55%",
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      }
-    });
-
-    return () => {
-      for (const step of steps) {
-        step.removeAttribute("data-lit");
-      }
-    };
+      return () => {
+        for (const step of steps) {
+          step.removeAttribute("data-lit");
+        }
+      };
+    } catch {
+      restoreStepsVisibility();
+      return undefined;
+    }
   });
 
   return () => {

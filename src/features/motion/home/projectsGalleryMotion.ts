@@ -134,6 +134,8 @@ export function setupProjectsGalleryFull(
     setImgX: ((v: number) => void) | null;
   }
 
+  const splitInstances: SplitTextNamespace[] = [];
+
   const cardControllers: CardVisualController[] = cards.map((card) => {
     const imgWrap = card.querySelector<HTMLElement>("[data-motion='project-image']");
     const titleEl = card.querySelector<HTMLElement>("[data-motion='project-title']");
@@ -148,21 +150,39 @@ export function setupProjectsGalleryFull(
       });
     }
 
+    let revealed = false;
+    let currentLines: Element[] = [];
     let splitInstance: SplitTextNamespace | null = null;
+
     if (titleEl) {
-      splitInstance = SplitText.create(titleEl, {
-        type: "lines,words",
-        mask: "lines",
-        tag: "span",
-        linesClass: "split-line",
-        wordsClass: "split-word",
-        autoSplit: true,
-        onSplit(self) {
-          if (!controller.revealed) {
-            gsap.set(self.lines, { yPercent: 110 });
-          }
-        },
-      });
+      try {
+        splitInstance = SplitText.create(titleEl, {
+          type: "lines,words",
+          mask: "lines",
+          tag: "span",
+          linesClass: "split-line",
+          wordsClass: "split-word",
+          autoSplit: true,
+          onSplit(self) {
+            try {
+              const lines = Array.isArray(self.lines) ? self.lines : [];
+              currentLines = lines;
+              if (lines.length === 0) return;
+              gsap.set(lines, { yPercent: revealed ? 0 : 110 });
+            } catch {
+              currentLines = [];
+              gsap.set(titleEl, { opacity: 1, clearProps: "transform" });
+            }
+          },
+        });
+        if (splitInstance) {
+          splitInstances.push(splitInstance);
+        }
+      } catch {
+        splitInstance = null;
+        currentLines = [];
+        gsap.set(titleEl, { opacity: 1, clearProps: "transform" });
+      }
     }
 
     const tagBadges = tagsEl ? Array.from(tagsEl.children) : [];
@@ -176,11 +196,14 @@ export function setupProjectsGalleryFull(
       setImgScale: createNumericSetter(imgWrap, "scale"),
       setImgX: createNumericSetter(imgWrap, "xPercent"),
       reveal: () => {
-        if (controller.revealed) return;
+        if (revealed) return;
+        revealed = true;
         controller.revealed = true;
 
-        if (splitInstance && splitInstance.lines.length > 0) {
-          gsap.to(splitInstance.lines, {
+        const lines =
+          currentLines.length > 0 ? currentLines : (splitInstance?.lines ?? []);
+        if (lines.length > 0) {
+          gsap.to(lines, {
             yPercent: 0,
             duration: MOTION_CONFIG.durations.base,
             stagger: MOTION_CONFIG.stagger.lines,
@@ -283,6 +306,10 @@ export function setupProjectsGalleryFull(
   });
 
   // Trigger initial visible cards when the gallery approaches the viewport
+  if (galleryRoot.getBoundingClientRect().top <= window.innerHeight * 0.85) {
+    galleryEntered = true;
+  }
+
   ScrollTrigger.create({
     trigger: galleryRoot,
     start: "top 80%",
@@ -297,6 +324,13 @@ export function setupProjectsGalleryFull(
 
   return () => {
     galleryRoot.removeAttribute("data-gallery-pinned");
+    for (const instance of splitInstances) {
+      try {
+        instance.revert();
+      } catch {
+        // Ignore already-reverted SplitText instance
+      }
+    }
   };
 }
 

@@ -1,10 +1,9 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { registerGsapPluginsOnce } from "@/features/motion/gsap-setup";
 import { setupHeroAndParallaxMotion } from "@/features/motion/home/heroAndParallaxMotion";
 import { setupMarqueeMotion } from "@/features/motion/home/marqueeMotion";
@@ -23,94 +22,244 @@ import {
 import { MATCH_MEDIA_QUERIES } from "@/features/motion/useMotionMode";
 
 registerGsapPluginsOnce(gsap, ScrollTrigger, SplitText);
-gsap.registerPlugin(useGSAP);
 
 export interface HomeMotionEngineProps {
   scopeRef: RefObject<HTMLElement | null>;
   locale: string;
 }
 
+function restoreTargetsVisible(root: HTMLElement, selectors: string[]): void {
+  try {
+    const targets = Array.from(root.querySelectorAll<HTMLElement>(selectors.join(", ")));
+    if (targets.length > 0) {
+      gsap.set(targets, {
+        opacity: 1,
+        clearProps: "transform,scale",
+      });
+    }
+  } catch {
+    // Keep DOM intact even if GSAP fails
+  }
+}
+
+function safeRun(label: string, fn: () => void, onError?: () => void): void {
+  try {
+    fn();
+  } catch (err) {
+    console.error(`Home motion setup failed (${label}):`, err);
+    onError?.();
+  }
+}
+
 export default function HomeMotionEngine({ scopeRef, locale }: HomeMotionEngineProps) {
   const countedPriceKeysRef = useRef<Set<string>>(new Set());
 
-  useGSAP(
-    () => {
-      const root = scopeRef.current;
-      if (!root) return;
+  useLayoutEffect(() => {
+    const root = scopeRef.current;
+    if (!root || !root.isConnected) return;
 
-      const isRtl =
-        locale === "ar" || document.documentElement.dir.toLowerCase() === "rtl";
+    const isRtl = locale === "ar" || document.documentElement.dir.toLowerCase() === "rtl";
 
-      const mm = gsap.matchMedia();
+    const mm = gsap.matchMedia(root);
 
-      mm.add(MATCH_MEDIA_QUERIES.fullDesktop, () => {
-        const cleanups: Array<() => void> = [];
+    mm.add(MATCH_MEDIA_QUERIES.fullDesktop, () => {
+      const cleanups: Array<() => void> = [];
 
-        setupHeroAndParallaxMotion(root, gsap);
-        setupHeadingsMotion(root, gsap, ScrollTrigger, SplitText, isRtl);
-        setupServicesMotion(root, gsap, ScrollTrigger);
+      safeRun(
+        "hero",
+        () => setupHeroAndParallaxMotion(root, gsap),
+        () =>
+          restoreTargetsVisible(root, [
+            "[data-motion='hero-wordmark-stage']",
+            "[data-motion='hero-overlay']",
+            "[data-motion='parallax']",
+          ])
+      );
 
-        const cleanupPackages = setupPackagesMotion(
-          root,
-          gsap,
-          ScrollTrigger,
-          countedPriceKeysRef.current
-        );
-        cleanups.push(cleanupPackages);
+      safeRun(
+        "headings",
+        () => setupHeadingsMotion(root, gsap, ScrollTrigger, SplitText, isRtl),
+        () =>
+          restoreTargetsVisible(root, [
+            "[data-motion='reveal-label']",
+            "[data-motion='reveal-subtitle']",
+            "[data-motion='reveal-title']",
+            "[data-motion='cta-title']",
+          ])
+      );
 
-        const cleanupProcess = setupProcessMotion(root, gsap, ScrollTrigger);
-        cleanups.push(cleanupProcess);
+      safeRun(
+        "services",
+        () => setupServicesMotion(root, gsap, ScrollTrigger),
+        () =>
+          restoreTargetsVisible(root, [
+            "[data-motion='service-card']",
+            "[data-motion='service-card-exit']",
+          ])
+      );
 
-        const marqueeCleanup = setupMarqueeMotion(root, gsap, ScrollTrigger, isRtl);
-        if (marqueeCleanup) {
-          cleanups.push(() => marqueeCleanup.destroy());
-        }
+      safeRun(
+        "packages",
+        () => {
+          const cleanupPackages = setupPackagesMotion(
+            root,
+            gsap,
+            ScrollTrigger,
+            countedPriceKeysRef.current
+          );
+          cleanups.push(cleanupPackages);
+        },
+        () => restoreTargetsVisible(root, ["[data-motion='package-card']"])
+      );
 
-        const galleryCleanup = setupProjectsGalleryFull(
-          root,
-          gsap,
-          ScrollTrigger,
-          SplitText,
-          isRtl
-        );
-        if (galleryCleanup) {
-          cleanups.push(galleryCleanup);
-        }
+      safeRun(
+        "process",
+        () => {
+          const cleanupProcess = setupProcessMotion(root, gsap, ScrollTrigger);
+          cleanups.push(cleanupProcess);
+        },
+        () =>
+          restoreTargetsVisible(root, [
+            "[data-motion='process-step']",
+            "[data-motion='process-step-content']",
+          ])
+      );
 
-        const cleanupFaqContact = setupFaqAndContactMotion(root, gsap, ScrollTrigger);
-        cleanups.push(cleanupFaqContact);
-
-        return () => {
-          for (const fn of cleanups) {
-            fn();
+      safeRun(
+        "marquee",
+        () => {
+          const marqueeCleanup = setupMarqueeMotion(root, gsap, ScrollTrigger, isRtl);
+          if (marqueeCleanup) {
+            cleanups.push(() => marqueeCleanup.destroy());
           }
-        };
-      });
+        },
+        () => restoreTargetsVisible(root, ["[data-motion='marquee-track']"])
+      );
 
-      mm.add(MATCH_MEDIA_QUERIES.liteTouchOrNarrow, () => {
-        const cleanupLite = setupLiteSectionReveals(root, gsap, ScrollTrigger);
-        const marqueeCleanup = setupMarqueeMotion(root, gsap, ScrollTrigger, isRtl, {
-          enableVelocityBoost: false,
-        });
-        const cleanupGallery = setupProjectsGalleryLite(root, gsap, ScrollTrigger);
-        return () => {
-          cleanupLite();
-          marqueeCleanup?.destroy();
-          cleanupGallery?.();
-        };
-      });
+      safeRun(
+        "projects-full",
+        () => {
+          const galleryCleanup = setupProjectsGalleryFull(
+            root,
+            gsap,
+            ScrollTrigger,
+            SplitText,
+            isRtl
+          );
+          if (galleryCleanup) {
+            cleanups.push(galleryCleanup);
+          }
+        },
+        () => {
+          const gallery = root.querySelector<HTMLElement>(
+            "[data-motion='projects-gallery']"
+          );
+          gallery?.removeAttribute("data-gallery-pinned");
+          restoreTargetsVisible(root, [
+            "#work [data-motion='reveal-card']",
+            "[data-motion='project-card']",
+            "[data-motion='project-title']",
+            "[data-motion='project-tags'] > *",
+            "[data-motion='project-image']",
+          ]);
+        }
+      );
+
+      safeRun(
+        "faq-contact",
+        () => {
+          const cleanupFaqContact = setupFaqAndContactMotion(root, gsap, ScrollTrigger);
+          cleanups.push(cleanupFaqContact);
+        },
+        () =>
+          restoreTargetsVisible(root, [
+            "[data-motion='faq-item']",
+            "[data-motion='form-field']",
+            "[data-motion='magnetic']",
+          ])
+      );
 
       return () => {
-        mm.revert();
+        for (const fn of cleanups) {
+          try {
+            fn();
+          } catch {
+            // Ignore cleanup errors during teardown
+          }
+        }
       };
-    },
-    { scope: scopeRef, dependencies: [locale], revertOnUpdate: true }
-  );
+    });
+
+    mm.add(MATCH_MEDIA_QUERIES.liteTouchOrNarrow, () => {
+      const cleanups: Array<() => void> = [];
+
+      safeRun(
+        "lite-reveals",
+        () => {
+          cleanups.push(setupLiteSectionReveals(root, gsap, ScrollTrigger));
+        },
+        () =>
+          restoreTargetsVisible(root, [
+            "[data-motion='reveal-label']",
+            "[data-motion='reveal-title']",
+            "[data-motion='cta-title']",
+            "[data-motion='reveal-subtitle']",
+            "[data-motion='service-card']",
+            "[data-motion='package-card']",
+            "[data-motion='process-step']",
+            "[data-motion='faq-item']",
+            "[data-motion='form-field']",
+          ])
+      );
+
+      safeRun(
+        "marquee-lite",
+        () => {
+          const marqueeCleanup = setupMarqueeMotion(root, gsap, ScrollTrigger, isRtl, {
+            enableVelocityBoost: false,
+          });
+          if (marqueeCleanup) {
+            cleanups.push(() => marqueeCleanup.destroy());
+          }
+        },
+        () => restoreTargetsVisible(root, ["[data-motion='marquee-track']"])
+      );
+
+      safeRun(
+        "projects-lite",
+        () => {
+          const cleanupGallery = setupProjectsGalleryLite(root, gsap, ScrollTrigger);
+          if (cleanupGallery) {
+            cleanups.push(cleanupGallery);
+          }
+        },
+        () => restoreTargetsVisible(root, ["#work [data-motion='reveal-card']"])
+      );
+
+      return () => {
+        for (const fn of cleanups) {
+          try {
+            fn();
+          } catch {
+            // Ignore cleanup errors during teardown
+          }
+        }
+      };
+    });
+
+    return () => {
+      try {
+        mm.revert();
+      } catch {
+        // Ignore matchMedia revert errors during teardown
+      }
+    };
+  }, [scopeRef, locale]);
 
   // Refresh ScrollTrigger after web fonts and images finish loading
   useEffect(() => {
     const root = scopeRef.current;
-    if (!root) return;
+    if (!root || !root.isConnected) return;
 
     let disposed = false;
     let refreshTimer = 0;
@@ -120,12 +269,16 @@ export default function HomeMotionEngine({ scopeRef, locale }: HomeMotionEngineP
       window.clearTimeout(refreshTimer);
       refreshTimer = window.setTimeout(() => {
         if (!disposed) {
-          ScrollTrigger.refresh();
+          try {
+            ScrollTrigger.refresh();
+          } catch {
+            // Ignore ScrollTrigger refresh errors
+          }
         }
       }, 60);
     };
 
-    void document.fonts.ready.then(scheduleRefresh);
+    void document.fonts.ready.then(scheduleRefresh).catch(() => undefined);
 
     const images = Array.from(root.querySelectorAll("img"));
     const onImgLoad = () => scheduleRefresh();

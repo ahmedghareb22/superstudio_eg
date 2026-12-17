@@ -26,6 +26,38 @@ export interface ProjectsSectionProps {
   };
 }
 
+function resolveCoverImage(
+  coverUrl: string | null | undefined
+): { src: string; unoptimized: boolean } | null {
+  const raw = (coverUrl ?? "").trim();
+  if (!raw) return null;
+
+  if (raw.startsWith("/") && !raw.startsWith("//")) {
+    return { src: raw, unoptimized: false };
+  }
+
+  const safeHttpUrl = sanitizeHttpUrl(raw);
+  if (!safeHttpUrl) return null;
+
+  const supabaseBase = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (supabaseBase) {
+    try {
+      const configuredOrigin = new URL(supabaseBase);
+      const parsedCover = new URL(safeHttpUrl);
+      if (
+        parsedCover.hostname === configuredOrigin.hostname &&
+        parsedCover.pathname.startsWith("/storage/v1/object/public/")
+      ) {
+        return { src: safeHttpUrl, unoptimized: false };
+      }
+    } catch {
+      // Fallback to unoptimized external URL below
+    }
+  }
+
+  return { src: safeHttpUrl, unoptimized: true };
+}
+
 export function ProjectsSection({
   locale,
   label,
@@ -94,16 +126,19 @@ export function ProjectsSection({
             const safeLiveUrl = project.live_url
               ? sanitizeHttpUrl(project.live_url)
               : null;
+            const coverImage = resolveCoverImage(project.cover_url);
+            const projectTags = Array.isArray(project.tags) ? project.tags : [];
 
             return (
               <div key={project.id} data-motion="reveal-card" className="mt-12">
                 <article className="card-liquid group grid overflow-hidden md:grid-cols-12">
                   <div className="bg-surface-2 border-border/70 relative aspect-[16/10] w-full overflow-hidden border-b md:col-span-7 md:border-e md:border-b-0">
-                    {project.cover_url ? (
+                    {coverImage ? (
                       <Image
-                        src={project.cover_url}
+                        src={coverImage.src}
                         alt={projectTitle}
                         fill
+                        unoptimized={coverImage.unoptimized}
                         sizes="(max-width: 768px) 100vw, 58vw"
                         className="object-cover transition-transform duration-500 ease-(--ease) group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                       />
@@ -144,9 +179,9 @@ export function ProjectsSection({
                     </div>
 
                     <div className="mt-auto space-y-4 pt-6">
-                      {project.tags.length > 0 ? (
+                      {projectTags.length > 0 ? (
                         <div className="flex flex-wrap gap-2" dir="ltr">
-                          {project.tags.slice(0, 6).map((tag) => (
+                          {projectTags.slice(0, 6).map((tag) => (
                             <Badge key={tag} variant="default">
                               {tag}
                             </Badge>
@@ -195,16 +230,19 @@ export function ProjectsSection({
               const safeLiveUrl = project.live_url
                 ? sanitizeHttpUrl(project.live_url)
                 : null;
+              const coverImage = resolveCoverImage(project.cover_url);
+              const projectTags = Array.isArray(project.tags) ? project.tags : [];
 
               return (
                 <div key={project.id} data-motion="reveal-card" className="h-full">
                   <article className="card-liquid group flex h-full flex-col overflow-hidden">
                     <div className="bg-surface-2 border-border/70 relative aspect-[16/10] w-full overflow-hidden border-b">
-                      {project.cover_url ? (
+                      {coverImage ? (
                         <Image
-                          src={project.cover_url}
+                          src={coverImage.src}
                           alt={projectTitle}
                           fill
+                          unoptimized={coverImage.unoptimized}
                           sizes="(max-width: 768px) 100vw, 50vw"
                           className="object-cover transition-transform duration-500 ease-(--ease) group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                         />
@@ -246,9 +284,9 @@ export function ProjectsSection({
                       </div>
 
                       <div className="mt-auto space-y-4 pt-6">
-                        {project.tags.length > 0 ? (
+                        {projectTags.length > 0 ? (
                           <div className="flex flex-wrap gap-2" dir="ltr">
-                            {project.tags.slice(0, 6).map((tag) => (
+                            {projectTags.slice(0, 6).map((tag) => (
                               <Badge key={tag} variant="default">
                                 {tag}
                               </Badge>
@@ -329,6 +367,8 @@ export function ProjectsSection({
                 const safeLiveUrl = project.live_url
                   ? sanitizeHttpUrl(project.live_url)
                   : null;
+                const coverImage = resolveCoverImage(project.cover_url);
+                const projectTags = Array.isArray(project.tags) ? project.tags : [];
 
                 return (
                   <article
@@ -341,11 +381,12 @@ export function ProjectsSection({
                         data-motion="project-image"
                         className="relative h-full w-full will-change-transform"
                       >
-                        {project.cover_url ? (
+                        {coverImage ? (
                           <Image
-                            src={project.cover_url}
+                            src={coverImage.src}
                             alt={projectTitle}
                             fill
+                            unoptimized={coverImage.unoptimized}
                             sizes="(max-width: 768px) 82vw, (max-width: 1024px) 46vw, 560px"
                             className="object-cover transition-transform duration-500 ease-(--ease) group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                           />
@@ -391,13 +432,13 @@ export function ProjectsSection({
                       </div>
 
                       <div className="mt-auto space-y-4 pt-6">
-                        {project.tags.length > 0 ? (
+                        {projectTags.length > 0 ? (
                           <div
                             data-motion="project-tags"
                             className="flex flex-wrap gap-2"
                             dir="ltr"
                           >
-                            {project.tags.slice(0, 6).map((tag) => (
+                            {projectTags.slice(0, 6).map((tag) => (
                               <Badge key={tag} variant="default">
                                 {tag}
                               </Badge>
