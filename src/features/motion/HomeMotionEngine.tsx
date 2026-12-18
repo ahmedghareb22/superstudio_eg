@@ -179,6 +179,12 @@ export default function HomeMotionEngine({ scopeRef, locale }: HomeMotionEngineP
           ])
       );
 
+      try {
+        ScrollTrigger.sort();
+      } catch {
+        // Ignore ScrollTrigger sort errors
+      }
+
       return () => {
         for (const fn of cleanups) {
           try {

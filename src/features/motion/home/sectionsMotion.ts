@@ -77,6 +77,42 @@ export function setupHeadingsMotion(
   const labelStartX = isRtl ? 24 : -24;
 
   for (const label of labels) {
+    const showLabel = (delay = 0) => {
+      gsap.killTweensOf(label);
+      gsap.to(label, {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        duration: MOTION_CONFIG.durations.base,
+        delay,
+        ease: MOTION_CONFIG.eases.expoOut,
+        overwrite: "auto",
+      });
+    };
+
+    const hideLabelAbove = () => {
+      gsap.killTweensOf(label);
+      gsap.to(label, {
+        opacity: 0,
+        y: -12,
+        duration: MOTION_CONFIG.durations.fast + 0.1,
+        ease: MOTION_CONFIG.eases.power2Out,
+        overwrite: "auto",
+      });
+    };
+
+    const hideLabelBelow = () => {
+      gsap.killTweensOf(label);
+      gsap.to(label, {
+        opacity: 0,
+        x: labelStartX,
+        y: 0,
+        duration: MOTION_CONFIG.durations.fast + 0.1,
+        ease: MOTION_CONFIG.eases.power2Out,
+        overwrite: "auto",
+      });
+    };
+
     if (isBelowThreshold(label, 0.9)) {
       gsap.set(label, { opacity: 0, x: labelStartX });
     }
@@ -86,48 +122,21 @@ export function setupHeadingsMotion(
       start: "top 90%",
       end: "bottom 6%",
       invalidateOnRefresh: true,
-      onEnter: () => {
-        gsap.killTweensOf(label);
-        gsap.to(label, {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          duration: MOTION_CONFIG.durations.base,
-          ease: MOTION_CONFIG.eases.expoOut,
-          overwrite: "auto",
-        });
-      },
-      onLeave: () => {
-        gsap.killTweensOf(label);
-        gsap.to(label, {
-          opacity: 0,
-          y: -12,
-          duration: MOTION_CONFIG.durations.fast + 0.1,
-          ease: MOTION_CONFIG.eases.power2Out,
-          overwrite: "auto",
-        });
-      },
-      onEnterBack: () => {
-        gsap.killTweensOf(label);
-        gsap.to(label, {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          duration: MOTION_CONFIG.durations.base,
-          ease: MOTION_CONFIG.eases.expoOut,
-          overwrite: "auto",
-        });
-      },
-      onLeaveBack: () => {
-        gsap.killTweensOf(label);
-        gsap.to(label, {
-          opacity: 0,
-          x: labelStartX,
-          y: 0,
-          duration: MOTION_CONFIG.durations.fast + 0.1,
-          ease: MOTION_CONFIG.eases.power2Out,
-          overwrite: "auto",
-        });
+      onEnter: () => showLabel(),
+      onLeave: hideLabelAbove,
+      onEnterBack: () => showLabel(),
+      onLeaveBack: hideLabelBelow,
+      onRefresh: (self) => {
+        if (self.isActive) {
+          gsap.killTweensOf(label);
+          gsap.set(label, { opacity: 1, x: 0, y: 0 });
+        } else if (self.progress >= 1) {
+          gsap.killTweensOf(label);
+          gsap.set(label, { opacity: 0, x: 0, y: -12 });
+        } else if (self.progress <= 0) {
+          gsap.killTweensOf(label);
+          gsap.set(label, { opacity: 0, x: labelStartX, y: 0 });
+        }
       },
     });
   }
@@ -137,6 +146,40 @@ export function setupHeadingsMotion(
   );
 
   for (const subtitle of subtitles) {
+    const showSubtitle = (delay = 0) => {
+      gsap.killTweensOf(subtitle);
+      gsap.to(subtitle, {
+        opacity: 1,
+        y: 0,
+        duration: MOTION_CONFIG.durations.base,
+        delay,
+        ease: MOTION_CONFIG.eases.power3Out,
+        overwrite: "auto",
+      });
+    };
+
+    const hideSubtitleAbove = () => {
+      gsap.killTweensOf(subtitle);
+      gsap.to(subtitle, {
+        opacity: 0,
+        y: -14,
+        duration: MOTION_CONFIG.durations.fast + 0.1,
+        ease: MOTION_CONFIG.eases.power2Out,
+        overwrite: "auto",
+      });
+    };
+
+    const hideSubtitleBelow = () => {
+      gsap.killTweensOf(subtitle);
+      gsap.to(subtitle, {
+        opacity: 0,
+        y: 20,
+        duration: MOTION_CONFIG.durations.fast + 0.1,
+        ease: MOTION_CONFIG.eases.power2Out,
+        overwrite: "auto",
+      });
+    };
+
     if (isBelowThreshold(subtitle, 0.9)) {
       gsap.set(subtitle, { opacity: 0, y: 20 });
     }
@@ -146,46 +189,21 @@ export function setupHeadingsMotion(
       start: "top 90%",
       end: "bottom 6%",
       invalidateOnRefresh: true,
-      onEnter: () => {
-        gsap.killTweensOf(subtitle);
-        gsap.to(subtitle, {
-          opacity: 1,
-          y: 0,
-          duration: MOTION_CONFIG.durations.base,
-          delay: 0.08,
-          ease: MOTION_CONFIG.eases.power3Out,
-          overwrite: "auto",
-        });
-      },
-      onLeave: () => {
-        gsap.killTweensOf(subtitle);
-        gsap.to(subtitle, {
-          opacity: 0,
-          y: -14,
-          duration: MOTION_CONFIG.durations.fast + 0.1,
-          ease: MOTION_CONFIG.eases.power2Out,
-          overwrite: "auto",
-        });
-      },
-      onEnterBack: () => {
-        gsap.killTweensOf(subtitle);
-        gsap.to(subtitle, {
-          opacity: 1,
-          y: 0,
-          duration: MOTION_CONFIG.durations.base,
-          ease: MOTION_CONFIG.eases.power3Out,
-          overwrite: "auto",
-        });
-      },
-      onLeaveBack: () => {
-        gsap.killTweensOf(subtitle);
-        gsap.to(subtitle, {
-          opacity: 0,
-          y: 20,
-          duration: MOTION_CONFIG.durations.fast + 0.1,
-          ease: MOTION_CONFIG.eases.power2Out,
-          overwrite: "auto",
-        });
+      onEnter: () => showSubtitle(0.08),
+      onLeave: hideSubtitleAbove,
+      onEnterBack: () => showSubtitle(),
+      onLeaveBack: hideSubtitleBelow,
+      onRefresh: (self) => {
+        if (self.isActive) {
+          gsap.killTweensOf(subtitle);
+          gsap.set(subtitle, { opacity: 1, y: 0 });
+        } else if (self.progress >= 1) {
+          gsap.killTweensOf(subtitle);
+          gsap.set(subtitle, { opacity: 0, y: -14 });
+        } else if (self.progress <= 0) {
+          gsap.killTweensOf(subtitle);
+          gsap.set(subtitle, { opacity: 0, y: 20 });
+        }
       },
     });
   }
@@ -198,11 +216,6 @@ export function setupHeadingsMotion(
 
   for (const titleEl of titles) {
     const isCta = titleEl.dataset.motion === "cta-title";
-    let visualState: "below" | "in" | "above" = isBelowThreshold(titleEl, 0.88)
-      ? "below"
-      : titleEl.getBoundingClientRect().bottom < window.innerHeight * 0.06
-        ? "above"
-        : "in";
 
     try {
       SplitText.create(titleEl, {
@@ -218,20 +231,23 @@ export function setupHeadingsMotion(
               return;
             }
 
-            if (visualState === "below") {
+            const rect = titleEl.getBoundingClientRect();
+            const isBelowNow = rect.top > window.innerHeight * 0.88;
+            const isAboveNow = rect.bottom < window.innerHeight * 0.06;
+
+            if (isBelowNow) {
               gsap.set(self.lines, {
                 yPercent: 115,
                 opacity: 0,
                 ...(isCta ? { scale: 1.04 } : {}),
               });
-            } else if (visualState === "above") {
+            } else if (isAboveNow) {
               gsap.set(self.lines, { yPercent: -65, opacity: 0, scale: 1 });
             } else {
               gsap.set(self.lines, { yPercent: 0, opacity: 1, scale: 1 });
             }
 
             const revealLines = () => {
-              visualState = "in";
               gsap.killTweensOf(self.lines);
               gsap.to(self.lines, {
                 yPercent: 0,
@@ -245,7 +261,6 @@ export function setupHeadingsMotion(
             };
 
             const hideAbove = () => {
-              visualState = "above";
               gsap.killTweensOf(self.lines);
               gsap.to(self.lines, {
                 yPercent: -65,
@@ -258,7 +273,6 @@ export function setupHeadingsMotion(
             };
 
             const hideBelow = () => {
-              visualState = "below";
               gsap.killTweensOf(self.lines);
               gsap.to(self.lines, {
                 yPercent: 115,
@@ -280,6 +294,25 @@ export function setupHeadingsMotion(
               onLeave: hideAbove,
               onEnterBack: revealLines,
               onLeaveBack: hideBelow,
+              onRefresh: (st) => {
+                if (!titleEl.isConnected || !self.lines || self.lines.length === 0) {
+                  return;
+                }
+                if (st.isActive) {
+                  gsap.killTweensOf(self.lines);
+                  gsap.set(self.lines, { yPercent: 0, opacity: 1, scale: 1 });
+                } else if (st.progress >= 1) {
+                  gsap.killTweensOf(self.lines);
+                  gsap.set(self.lines, { yPercent: -65, opacity: 0, scale: 1 });
+                } else if (st.progress <= 0) {
+                  gsap.killTweensOf(self.lines);
+                  gsap.set(self.lines, {
+                    yPercent: 115,
+                    opacity: 0,
+                    ...(isCta ? { scale: 1.04 } : {}),
+                  });
+                }
+              },
             });
           } catch {
             gsap.set(titleEl, { opacity: 1, clearProps: "transform" });

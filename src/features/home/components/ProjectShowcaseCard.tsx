@@ -173,7 +173,7 @@ export function ProjectShowcaseCard({
       />
 
       {/* Full details overlay revealed smoothly on hover, focus-within, or touch tap */}
-      <div className="bg-bg/90 pointer-events-none absolute inset-0 z-20 flex flex-col justify-between gap-3 overflow-y-auto rounded-[inherit] p-4 opacity-0 backdrop-blur-md transition-opacity duration-300 ease-(--ease) group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 group-data-[open=true]:pointer-events-auto group-data-[open=true]:opacity-100 sm:gap-4 sm:p-7">
+      <div className="bg-bg/90 pointer-events-none absolute inset-0 z-20 flex [scrollbar-width:none] flex-col justify-between gap-3 overflow-y-auto rounded-[inherit] p-4 opacity-0 backdrop-blur-md transition-opacity duration-300 ease-(--ease) group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 group-data-[open=true]:pointer-events-auto group-data-[open=true]:opacity-100 sm:gap-4 sm:p-7 [&::-webkit-scrollbar]:hidden">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span

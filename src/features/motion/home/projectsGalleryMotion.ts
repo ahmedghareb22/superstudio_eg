@@ -332,6 +332,7 @@ export function setupProjectsGalleryFull(
       pin: true,
       scrub: 0.75,
       anticipatePin: MOTION_CONFIG.projects.anticipatePin,
+      refreshPriority: 1,
       invalidateOnRefresh: true,
       onEnter: () => {
         galleryEntered = true;
